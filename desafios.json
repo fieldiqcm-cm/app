@@ -423,6 +423,104 @@
      }
     ]
    }
+  },
+  {
+   "semana": "2026-12-14",
+   "tema": "Decisão · passe seguro ou arriscado",
+   "segundos": 3,
+   "pergunta": "Que passe era o mais *seguro*?",
+   "quadro": [
+    {
+     "t": "colega",
+     "n": "A",
+     "x": 70,
+     "y": 84
+    },
+    {
+     "t": "adv",
+     "x": 86,
+     "y": 70
+    },
+    {
+     "t": "colega",
+     "n": "B",
+     "x": 150,
+     "y": 40
+    },
+    {
+     "t": "adv",
+     "x": 150,
+     "y": 86
+    },
+    {
+     "t": "colega",
+     "n": "C",
+     "x": 236,
+     "y": 96
+    },
+    {
+     "t": "adv",
+     "x": 258,
+     "y": 58
+    },
+    {
+     "t": "adv",
+     "x": 204,
+     "y": 30
+    },
+    {
+     "t": "tu",
+     "x": 150,
+     "y": 132,
+     "bola": true
+    }
+   ],
+   "opcoes": [
+    "A",
+    "B",
+    "C"
+   ],
+   "certa": "C",
+   "resposta": {
+    "titulo": "Era o *C*.",
+    "certo": "Boa! Escolheste a linha de passe livre e o colega sem pressão.",
+    "errado": "Quase. O passe para o B passava pelo adversário e o A tinha um adversário colado.",
+    "explica": "Antes de passar, confirma duas coisas: a linha da bola está livre e o colega pode receber sem pressão.",
+    "setas": [
+     [
+      160,
+      126,
+      226,
+      100
+     ]
+    ],
+    "aneis": [
+     [
+      236,
+      96
+     ]
+    ],
+    "etiquetas": [
+     {
+      "x": 236,
+      "y": 120,
+      "txt": "SEGURO",
+      "cor": "ouro"
+     },
+     {
+      "x": 150,
+      "y": 64,
+      "txt": "CORTADO",
+      "cor": "vermelho"
+     },
+     {
+      "x": 72,
+      "y": 110,
+      "txt": "PRESSIONADO",
+      "cor": "vermelho"
+     }
+    ]
+   }
   }
  ]
 }
