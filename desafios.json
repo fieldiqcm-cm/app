@@ -521,6 +521,96 @@
      }
     ]
    }
+  },
+  {
+   "semana": "2026-12-21",
+   "tema": "Perceção · quem pressiona primeiro",
+   "segundos": 3,
+   "pergunta": "Que adversário vai *pressionar primeiro*?",
+   "quadro": [
+    {
+     "t": "adv",
+     "n": "1",
+     "x": 104,
+     "y": 66
+    },
+    {
+     "t": "adv",
+     "n": "2",
+     "x": 184,
+     "y": 106
+    },
+    {
+     "t": "adv",
+     "n": "3",
+     "x": 236,
+     "y": 56
+    },
+    {
+     "t": "colega",
+     "n": "A",
+     "x": 66,
+     "y": 116
+    },
+    {
+     "t": "colega",
+     "n": "B",
+     "x": 150,
+     "y": 34
+    },
+    {
+     "t": "tu",
+     "x": 150,
+     "y": 132,
+     "bola": true
+    }
+   ],
+   "opcoes": [
+    "1",
+    "2",
+    "3"
+   ],
+   "certa": "2",
+   "resposta": {
+    "titulo": "Era o *2*.",
+    "certo": "Boa! O 2 era o mais perto e já estava virado para ti.",
+    "errado": "Quase. O 1 e o 3 estavam mais longe: quem chegava primeiro era o 2.",
+    "explica": "Se sabes quem chega primeiro, proteges a bola desse lado e jogas para o lado contrário.",
+    "setas": [
+     [
+      180,
+      112,
+      162,
+      126
+     ],
+     [
+      140,
+      130,
+      78,
+      118
+     ]
+    ],
+    "aneis": [
+     [
+      184,
+      106
+     ]
+    ],
+    "etiquetas": [
+     {
+      "x": 238,
+      "y": 132,
+      "txt": "1.º A CHEGAR",
+      "cor": "vermelho"
+     },
+     {
+      "x": 66,
+      "y": 142,
+      "txt": "LADO LIVRE",
+      "cor": "ouro"
+     }
+    ]
+   }
   }
  ]
 }
