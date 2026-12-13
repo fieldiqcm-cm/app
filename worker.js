@@ -181,4 +181,13 @@ export default {
     }
     return env.ASSETS.fetch(req);
   },
+  // "Toque" diário ao Supabase: o plano grátis pausa o projeto ao fim de 7 dias sem uso.
+  // Corre todos os dias às 06:17 (UTC) e faz duas leituras simples à base de dados (sem dados pessoais).
+  async scheduled(ev, env, ctx) {
+    const h = { apikey: ANON, Authorization: "Bearer " + ANON };
+    ctx.waitUntil(Promise.all([
+      fetch(SUPA + "/rest/v1/clientes?select=id&limit=1", { headers: h }),
+      fetch(SUPA + "/auth/v1/health", { headers: h }),
+    ]).catch(() => {}));
+  },
 };
