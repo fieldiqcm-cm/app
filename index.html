@@ -2651,9 +2651,9 @@ nav.tabs a{position:relative}
   function sessoesCarta(){
     var o = {}; try { o = JSON.parse(localStorage.getItem('fiq-demo-links') || '{}'); } catch(e){}
     var l = [];
-    (CHAVES_EX[emailAtual] || []).forEach(function(k){ var p = o[k]; if (p && p.notas && p.notas.length) l.push({n:'', d:p.data || '', notas:p.notas}); });
+    (CHAVES_EX[emailAtual] || []).forEach(function(k){ var p = o[k]; if (p && p.notas && p.notas.length) l.push({n:'', g:!!p.gratis, d:p.data || '', notas:p.notas}); });
     if (!l.length) l = (CARTA_EX[emailAtual] || []).map(function(s){ return {n:s.n, d:s.d, notas:s.notas}; });
-    l.forEach(function(s, i){ s.n = 'Sessão ' + (i + 1); });
+    var nS = 0; l.forEach(function(s){ s.n = s.g ? 'Gratuita' : 'Sessão ' + (++nS); });
     return l;
   }
   var cartaSel = -1, cartaEixo = -1;
@@ -2951,21 +2951,25 @@ nav.tabs a{position:relative}
     }
     function montar(pfRow, ans, pgs, msgs){
       var em = cli.email.toLowerCase(), R = {};
-      var ult = ans.length ? ans[ans.length - 1] : null;
+      // 1.ª sessão gratuita (comercial): aparece primeiro e fica fora da contagem das sessões
+      var eGr = function(a){ return !!(a && a.conteudo && a.conteudo.gratis); };
+      ans = ans.filter(eGr).concat(ans.filter(function(a){ return !eGr(a); }));
+      var pagas = ans.filter(function(a){ return !eGr(a); }), ult = pagas.length ? pagas[pagas.length - 1] : null;
       var packN = NIVEL[cli.formato === 'Pack 4' ? cli.pack : ((ult && ult.nivel) || cli.pack)] || 2;
       var perfil = pfRow && pfRow.dados && Object.keys(pfRow.dados).length ? pfRow.dados : null;
       R['fiq-perfil:' + em] = perfil ? JSON.stringify(perfil) : null;
       var links = {}, chaves = [];
       ans.forEach(function(a){
         var k = 'r|' + a.id; chaves.push(k);
-        links[k] = {nome: a.nome || '', jogo: a.jogo || '', data: a.data_txt || '', estado: a.estado, yt: a.yt || '', dl: a.link_video || '', ate: a.links_ate || '', pdfNome: a.pdf_nome || '', pdfTam: a.pdf_tamanho || 0, pdfPath: a.pdf_path || '', vk: a.video_key ? 1 : 0, notas: a.notas || [], momentos: a.momentos || [], nivel: a.nivel || cli.pack};
+        links[k] = {gratis: eGr(a), nome: a.nome || '', jogo: a.jogo || '', data: a.data_txt || '', estado: a.estado, yt: a.yt || '', dl: a.link_video || '', ate: a.links_ate || '', pdfNome: a.pdf_nome || '', pdfTam: a.pdf_tamanho || 0, pdfPath: a.pdf_path || '', vk: a.video_key ? 1 : 0, notas: a.notas || [], momentos: a.momentos || [], nivel: a.nivel || cli.pack};
       });
       links['r|vazio'] = {nome: 'A tua primeira análise', jogo: 'Está a caminho', data: '', estado: 'Recebido', notas: [], momentos: []};
       R['fiq-demo-links'] = JSON.stringify(links);
       var es = {};
       es[em] = {formato: cli.formato, pack: cli.pack, feitas: cli.feitas, total: cli.total, preco: +cli.preco || 0,
         pagamentos: pgs.map(function(p){ return {d: dCurta(p.data), v: +p.valor || 0, m: p.metodo || ''}; }),
-        sessoes: ans.slice().reverse().map(function(a){ return {nome: a.nome, jogo: a.jogo, data: a.data_txt, nivel: a.nivel || cli.pack, preco: +a.preco || 0, pago: +a.pago || 0, pagoInfo: a.pago_info || ''}; })};
+        sessoes: pagas.slice().reverse().map(function(a){ return {nome: a.nome, jogo: a.jogo, data: a.data_txt, nivel: a.nivel || cli.pack, preco: +a.preco || 0, pago: +a.pago || 0, pagoInfo: a.pago_info || ''}; }),
+        gratis: ans.filter(eGr).map(function(a){ return {nome: a.nome, jogo: a.jogo, data: a.data_txt}; })};
       R['fiq-demo-estado'] = JSON.stringify(es);
       var ps = {}; if (cli.prox_sessao) ps[em] = cli.prox_sessao;
       R['fiq-demo-proxsessao'] = JSON.stringify(ps);
