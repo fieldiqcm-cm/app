@@ -3096,8 +3096,10 @@ nav.tabs a{position:relative}
         document.head.appendChild(sty);
         document.getElementById('avisos-bt').addEventListener('click', ativarAvisos);
       }
-      var falta = iosP && !standaloneP, mostrar = ativo() && (falta || (podePush && Notification.permission === 'default'));
+      var falta = iosP && !standaloneP, negado = podePush && Notification.permission === 'denied';
+      var mostrar = ativo() && !window.__fiqLeitura && (falta || negado || (podePush && Notification.permission === 'default'));
       b.hidden = !mostrar;
+      if (negado && !falta){ document.getElementById('avisos-sub').textContent = 'os avisos estão bloqueados: nas definições do telemóvel, permite as notificações da FieldIQ.'; document.getElementById('avisos-bt').hidden = true; }
       if (falta){ document.getElementById('avisos-sub').textContent = 'instala primeiro a app no ecrã principal (Partilhar → Adicionar ao ecrã principal).'; document.getElementById('avisos-bt').hidden = true; }
     }
     function ativarAvisos(){

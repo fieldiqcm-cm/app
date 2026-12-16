@@ -836,16 +836,29 @@ details.an[open] > summary{border-bottom:1px solid var(--line)}
   window.__fiqSelo=function(a){ return selo(a); };
   function atualizaSelo(a){ var el=V.querySelector('details.an[data-anid="'+a.id+'"] .an-env'); if(!el) return; var t=document.createElement('span'); t.innerHTML=selo(a); el.replaceWith(t.firstChild); }
   window.__fiqAtualizaSelo=atualizaSelo;
-  function avisarPronta(c,an){
-    if(!window.__fiqAvisar || an.estado!=='Concluída' || an.avisado) return false;
-    // carregar em "Guardar e avisar" = enviada (✓) logo, mesmo que o jogador ainda não tenha os avisos ligados
+  // avisos ao jogador: "Guardar e avisar o cliente" envia SEMPRE (forcar); mudar o estado para Concluída avisa uma vez
+  function avisarPronta(c,an,forcar){
+    if(!window.__fiqAvisar) return false;
+    if(!forcar && (an.estado!=='Concluída' || an.avisado)) return false;
     var agora=new Date().toISOString(); an.avisado=agora; atualizaSelo(an);
     if(window.__fiqMarcarEnviada) window.__fiqMarcarEnviada(an, agora);
-    window.__fiqAvisar(c,'A tua análise está pronta',(an.jogo?'Já podes ver a análise '+an.jogo+'.':'Já podes ver a tua análise.')+' Toca para abrir.','./#analises',an.id).then(function(d){
-      toast(d&&d.enviados?'Enviada. O jogador recebeu um aviso no telemóvel.':'Enviada. O jogador vê a análise quando abrir a app (ainda não ligou os avisos no telemóvel).');
-    },function(){ toast('Enviada. O jogador vê a análise quando abrir a app (o aviso no telemóvel falhou: confirma a rede).'); });
+    var qual=an.gratis?'a tua sessão gratuita':(an.jogo?'a análise '+an.jogo:'a tua análise');
+    var tit=an.estado==='Concluída'?(an.gratis?'A tua sessão gratuita está pronta':'A tua análise está pronta'):'Novidades na tua sessão';
+    var txt=an.estado==='Concluída'?'Já podes ver '+qual+'. Toca para abrir.':'Atualizámos '+qual+'. Toca para ver.';
+    window.__fiqAvisar(c,tit,txt,'./#analises',an.id).then(function(d){
+      toast(d&&d.enviados?'Enviada. O jogador recebeu um aviso no telemóvel.':'Enviada, mas o aviso não chegou a nenhum telemóvel: o jogador ainda não ligou os avisos na app. Vê na app quando a abrir.');
+    },function(){ toast('Enviada. O aviso no telemóvel falhou (confirma a rede); o jogador vê na app quando a abrir.'); });
     return true;
   }
+  // documento ou vídeo novo numa sessão já enviada: avisa logo
+  function avisarDoc(c,an,que){
+    if(!window.__fiqAvisar || !(an.avisado || an.estado==='Concluída')) return false;
+    window.__fiqAvisar(c,'Novo '+que+' na tua análise',(an.gratis?'Sessão gratuita':(an.nome||an.jogo||'A tua sessão'))+'. Toca para ver.','./#analises',an.id).then(function(d){
+      toast(d&&d.enviados?'Enviado. O jogador recebeu um aviso no telemóvel.':'Enviado, mas o jogador ainda não ligou os avisos: vê quando abrir a app.');
+    },function(){});
+    return true;
+  }
+
   function textoConvite(c){
     var url = window.FIQ_CFG ? location.origin + '/' : 'https://fieldiqcm-cm.github.io/app/';
     return 'Olá! A tua conta FieldIQ está pronta.\n\n1. Abre a app: '+url+'\n2. Carrega em "1.ª vez? Ativar conta" e usa este email: '+c.email+(c.codigo ? '\n   Código de ativação: '+c.codigo : '')+'\n3. Preenche o teu perfil (1 minuto) e instala a app no telemóvel.\n\n'+(ePack(c)?'O teu pack: '+c.pack+' · 4 sessões.':'A tua sessão: '+nivelAtual(c)+'.')+'\nQualquer dúvida, responde a esta mensagem.';
@@ -985,7 +998,7 @@ details.an[open] > summary{border-bottom:1px solid var(--line)}
       if(erros.length){ toast('Há um link que não foi reconhecido. Corrige e volta a guardar.'); return; }
       guardarDemo(c,an);
       if(t.dataset.so) toast('Guardado. O cliente ainda não foi avisado.');
-      else if(!avisarPronta(c,an)) toast(an.estado==='Concluída'?'Guardado.'+(window.FIQ_CFG?'':' O cliente recebe um aviso.'):'Guardado. O aviso vai quando a análise estiver Concluída.');
+      else if(!avisarPronta(c,an,true)) toast(an.estado==='Concluída'?'Guardado.'+(window.FIQ_CFG?'':' O cliente recebe um aviso.'):'Guardado. O aviso vai quando a análise estiver Concluída.');
       render(); return; }
     var a=t.dataset.acao;
     if(a==='sair'){ terminarSessao(); return; }
@@ -1028,7 +1041,7 @@ details.an[open] > summary{border-bottom:1px solid var(--line)}
     if(t.dataset.pdfup!==undefined && c){ var ui=+t.dataset.pdfup, ua=anEcra(c,ui), f=t.files&&t.files[0]; if(!f) return;
       if(!(f.type==='application/pdf'||/\.pdf$/i.test(f.name))){ toast('Escolhe um ficheiro PDF.'); t.value=''; return; }
       if(f.size>10*1048576){ toast('O PDF tem mais de 10 MB. Exporta-o mais leve e volta a tentar.'); t.value=''; return; }
-      (window.__fiqPdfUp ? window.__fiqPdfUp(c,ua,f) : pdfGravar(c.id+'|'+ua.id, f)).then(function(){ ua.pdfNome=f.name; ua.pdfTam=f.size; document.getElementById('pdfc-'+ui).outerHTML=pdfCampo(c,ua,ui); toast('PDF anexado. Carrega em Guardar para avisar o cliente.'); }).catch(function(){ toast('Não foi possível anexar neste browser.'); });
+      (window.__fiqPdfUp ? window.__fiqPdfUp(c,ua,f) : pdfGravar(c.id+'|'+ua.id, f)).then(function(){ ua.pdfNome=f.name; ua.pdfTam=f.size; document.getElementById('pdfc-'+ui).outerHTML=pdfCampo(c,ua,ui); if(!avisarDoc(c,ua,'relatório (PDF)')) toast('PDF anexado. Carrega em "Guardar e avisar o cliente" para o enviar.'); }).catch(function(){ toast('Não foi possível anexar neste browser.'); });
       return; }
     if(t.dataset.vdup!==undefined && c){ var vi=+t.dataset.vdup, va=anEcra(c,vi), vfile=t.files&&t.files[0]; t.value=''; if(!vfile||!va) return;
       if(!/^video\//.test(vfile.type)&&!/\.(mp4|mov|m4v|webm)$/i.test(vfile.name)){ toast('Escolhe um ficheiro de vídeo (MP4).'); return; }
@@ -1036,7 +1049,7 @@ details.an[open] > summary{border-bottom:1px solid var(--line)}
       if(UPV[va.id]){ toast('Este vídeo ainda está a carregar.'); return; }
       UPV[va.id]={pct:0,nome:vfile.name}; vdRefresca(c,va);
       window.__fiqVideoUp(c,va,vfile,function(p){ UPV[va.id].pct=p; var el=document.querySelector('#vdc-'+(FICHA&&FICHA.cli===c.id?FICHA.ids.indexOf(va.id):-1)+' .vd-bar i'); if(el){ el.style.width=p+'%'; el.parentNode.nextSibling.textContent='A carregar… '+p+'% · podes continuar a trabalhar'; } })
-        .then(function(){ delete UPV[va.id]; vdRefresca(c,va); toast('Vídeo carregado. O jogador vê-o na app com os momentos.'); })
+        .then(function(){ delete UPV[va.id]; vdRefresca(c,va); if(!avisarDoc(c,va,'vídeo')) toast('Vídeo carregado. Carrega em "Guardar e avisar o cliente" para o enviar.'); })
         .catch(function(err){ delete UPV[va.id]; vdRefresca(c,va); toast(err&&/espaço grátis cheio/.test(err.message)?'Espaço grátis dos vídeos cheio (10 GB). Tira vídeos antigos antes de carregar mais.':'O vídeo não carregou'+(err&&err.message?' ('+err.message+')':'')+'. Tenta outra vez.'); });
       return; }
     if(t.dataset.estado!==undefined && c){ var ea=anEcra(c,t.dataset.estado); ea.estado=t.value; if(window.__fiqGravar) window.__fiqGravar(); if(!avisarPronta(c,ea)) toast('Estado: '+t.value+'.'); }
