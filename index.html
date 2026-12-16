@@ -116,6 +116,12 @@ body.sem-loja .pf-loja,body.sem-loja a[href="#loja"]{display:none!important}
 .pf-loja .pl-tx{flex:1;min-width:0}.pf-loja b{display:block;font-family:var(--display);font-size:18px}.pf-loja small{display:block;font-size:12px;color:var(--muted);margin-top:2px}
 .pf-loja .pl-ir{font-size:26px;color:var(--gold2);line-height:1}
 
+/* "ver como o cliente" (gestão) */
+.vc-faixa{display:none}
+body.ver-como .vc-faixa{display:flex;position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:9000;align-items:center;gap:10px;background:#C9A453;color:#1B1815;font-weight:800;font-size:13px;padding:8px 8px 8px 14px;border-radius:99px;box-shadow:0 8px 24px rgba(0,0,0,.45);white-space:nowrap;max-width:calc(100vw - 24px)}
+.vc-faixa span{overflow:hidden;text-overflow:ellipsis}
+.vc-faixa a{background:#1B1815;color:#F2E6C8;text-decoration:none;border-radius:99px;padding:6px 12px;font-size:12px}
+
 /* nav */
 nav.tabs{flex-shrink:0;border-top:1px solid var(--line0);background:var(--nav);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
   padding-bottom:max(8px, env(safe-area-inset-bottom,0px));padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
@@ -868,6 +874,7 @@ nav.tabs a{position:relative}
 </style>
 </head>
 <body>
+<div class="vc-faixa" role="status"><span>A ver como <b id="vc-nome">o cliente</b> · só para ver</span><a href="gestao.html#painel">Voltar à gestão</a></div>
 <div class="stage">
 <div id="ab-ov" aria-hidden="true">
   <i class="ab-relva"></i><i class="ab-grelha"></i><i class="ab-scan"></i><i class="ab-meio"></i>
@@ -1844,6 +1851,10 @@ nav.tabs a{position:relative}
     'rui@exemplo.pt':{pack:3,nome:'Rui',perfil:{nome:'Rui S.',nasc:'2004-07-02',alt:186,pe:'Esquerdo',pos:'Defesa central',clube:'Clube Exemplo FC',esc:'Sénior',num:'4',obj:'Chegar a um clube maior',orig:'Um colega'}},
     'bruno@exemplo.pt':{pack:1,nome:'Bruno',perfil:null}};
   var GESTAO = ['fieldiqcm@gmail.com'];
+  // "Ver como o cliente" (gestão): index.html?ver=<id do cliente> abre a app desse jogador, só para ver
+  var VER = (function(){ try { var v = new URLSearchParams(location.search).get('ver') || ''; return /^[0-9a-f-]{36}$/i.test(v) ? v : ''; } catch(e){ return ''; } })();
+  window.__fiqLeitura = false;
+  function soLeitura(){ if (!window.__fiqLeitura) return false; toast('Estás a ver como o cliente: aqui não se grava nada.'); return true; }
   var packEscolhido = 0, contaAtual = CONTAS['tiago@exemplo.pt'];
   document.querySelectorAll('[data-lp]').forEach(function(b){
     b.addEventListener('click', function(){
@@ -2906,6 +2917,7 @@ nav.tabs a{position:relative}
     function erroAt(t){ var e = document.getElementById('at-erro'); if (!e) return; e.textContent = t || ''; e.hidden = !t; }
 
     function aoGravar(k, v){
+      if (window.__fiqLeitura){ if (k === 'fiq-demo-duvidas' || /^fiq-perfil:/.test(k)) soLeitura(); return; }
       if (!cli) return;
       if (k === 'fiq-perfil:' + cli.email.toLowerCase()){
         var pf = null; try { pf = JSON.parse(v); } catch(e){}
@@ -2932,11 +2944,12 @@ nav.tabs a{position:relative}
     function carregarDados(){
       return SB.auth.getUser().then(function(r){
         var u = r.data && r.data.user; if (!u) throw new Error('FIQ_SEM_SESSAO');
-        return SB.from('clientes').select('*').eq('user_id', u.id).maybeSingle();
+        return window.__fiqLeitura ? SB.from('clientes').select('*').eq('id', VER).maybeSingle() : SB.from('clientes').select('*').eq('user_id', u.id).maybeSingle();
       }).then(function(r){
         if (r.error) throw r.error;
         if (!r.data) throw new Error('FIQ_SEM_FICHA');
         cli = r.data;
+        if (window.__fiqLeitura){ var vn = document.getElementById('vc-nome'); if (vn) vn.textContent = (cli.email || '').split('@')[0]; }
         var semLoja = !!(cli && cli.precos && cli.precos.loja === false); document.body.classList.toggle('sem-loja', semLoja); if (semLoja && location.hash === '#loja') location.hash = 'perfil';
         return Promise.all([
           SB.from('perfis').select('dados').eq('cliente_id', cli.id).maybeSingle(),
@@ -3060,6 +3073,7 @@ nav.tabs a{position:relative}
     }
     function mesmaChave(sub, k){ try { var a = new Uint8Array(sub.options.applicationServerKey), b = b64u(k); if (a.length !== b.length) return false; for (var i = 0; i < a.length; i++) if (a[i] !== b[i]) return false; return true; } catch(e){ return true; } }
     function obterSub(){
+      if (window.__fiqLeitura) return Promise.reject(new Error('só leitura'));
       return lerChave().then(function(k){
         return navigator.serviceWorker.ready.then(function(reg){
           return reg.pushManager.getSubscription().then(function(x){
@@ -3140,6 +3154,7 @@ nav.tabs a{position:relative}
       document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && !sh.hidden) sh.hidden = true; });
       document.getElementById('f-pedido').addEventListener('submit', function(e){
         e.preventDefault();
+        if (soLeitura()) return;
         var jogo = document.getElementById('pd-jogo').value.trim(), dt = document.getElementById('pd-data').value, link = document.getElementById('pd-link').value.trim(), nota = document.getElementById('pd-nota').value.trim();
         if (!jogo){ erroPd('Escreve o jogo (por exemplo: vs. Clube Exemplo).'); return; }
         if (link && !/^https?:\/\//i.test(link)) link = 'https://' + link;
@@ -3334,6 +3349,7 @@ nav.tabs a{position:relative}
       }).catch(function(){ location.hash = 'entrada'; });
     };
     window.__fiqSair = function(){
+      if (window.__fiqLeitura){ location.href = 'gestao.html#painel'; return; }
       if (canal){ SB.removeChannel(canal); canal = null; }
       if (lojaCanal){ SB.removeChannel(lojaCanal); lojaCanal = null; }
       REAL = null; cli = null; document.body.classList.remove('sem-loja');
@@ -3348,7 +3364,7 @@ nav.tabs a{position:relative}
     var EVQ = {};
     function anAtual(){ var k = window.__fiqAnKey; return (k && k.indexOf('r|') === 0 && location.hash === '#analise' && /^[0-9a-f-]{36}$/.test(k.slice(2))) ? k.slice(2) : null; }
     function ev(tipo, anId, det, chave){
-      if (!REAL) return; var k = chave || (tipo + '|' + (anId || '')); if (EVQ[k]) return; EVQ[k] = 1;
+      if (!REAL || window.__fiqLeitura) return; var k = chave || (tipo + '|' + (anId || '')); if (EVQ[k]) return; EVQ[k] = 1;
       SB.rpc('registar', {p_tipo: tipo, p_analise: anId || null, p_detalhe: det || {}}).then(function(r){ if (r && r.error) delete EVQ[k]; }, function(){ delete EVQ[k]; });
     }
     window.__fiqEv = ev;
@@ -3368,7 +3384,7 @@ nav.tabs a{position:relative}
     // ----- análise vista: o analista vê ✓✓ na gestão quando o jogador abre a análise -----
     var vistasEnv = {};
     function marcarVista(){
-      if (!REAL || location.hash !== '#analise') return;
+      if (!REAL || window.__fiqLeitura || location.hash !== '#analise') return;
       var k = window.__fiqAnKey; if (!k || k.indexOf('r|') !== 0) return;
       var id = k.slice(2); if (!/^[0-9a-f-]{36}$/.test(id) || vistasEnv[id]) return;
       vistasEnv[id] = 1; ev('analise', id, {}, 'analise|' + id);
@@ -3385,12 +3401,14 @@ nav.tabs a{position:relative}
       pagamento: function(){ return SB.from('config_publica').select('v').eq('k', 'pagamento').maybeSingle().then(okL).then(function(d){ return d ? d.v : null; }); },
       pedidos: function(){ return SB.from('pedidos').select('id,ref,produto,valor,estado,criado_em').order('criado_em', {ascending: false}).then(okL); },
       pedir: function(tipo, produto, qt, est, nota){
+        if (window.__fiqLeitura) return Promise.reject(new Error('Só para ver: os pedidos ficam desligados.'));
         return SB.rpc('fazer_pedido', {p_tipo: tipo, p_produto: produto, p_qt: qt, p_est: !!est, p_nota: nota || ''}).then(okL).then(function(d){
           SB.functions.invoke('notificar', {body: {tipo: 'loja', pedido_id: d.id}}).catch(function(){});
           return d;
         });
       },
       jaPaguei: function(id){
+        if (window.__fiqLeitura) return Promise.reject(new Error('só leitura'));
         return SB.rpc('ja_paguei', {p_id: id}).then(okL).then(function(){ SB.functions.invoke('notificar', {body: {tipo: 'pago', pedido_id: id}}).catch(function(){}); });
       },
       precos: function(){ return cli ? SB.from('clientes').select('precos').eq('id', cli.id).maybeSingle().then(okL).then(function(d){ return d ? d.precos : null; }) : Promise.resolve(null); },
@@ -3408,7 +3426,8 @@ nav.tabs a{position:relative}
     if (livre.indexOf(h0) < 0) document.body.classList.add('a-carregar');
     SB.auth.getSession().then(function(r){
       var s = r.data && r.data.session, em = s ? String(s.user.email || '').toLowerCase() : '';
-      if (s && GESTAO.indexOf(em) >= 0){ location.replace('gestao.html#painel'); return; }
+      if (s && GESTAO.indexOf(em) >= 0 && VER){ window.__fiqLeitura = true; document.body.classList.add('ver-como'); }
+      else if (s && GESTAO.indexOf(em) >= 0){ location.replace('gestao.html#painel'); return; }
       if (!s){
         document.body.classList.remove('a-carregar');
         if (livre.indexOf((location.hash || '').replace('#', '')) < 0) location.hash = 'entrada';

@@ -989,7 +989,7 @@ details.an[open] > summary{border-bottom:1px solid var(--line)}
       render(); return; }
     var a=t.dataset.acao;
     if(a==='sair'){ terminarSessao(); return; }
-    if(a==='ver-como') toast('Abre a app tal como '+nomeDe(c)+' a vê.');
+    if(a==='ver-como'){ if(!/^[0-9a-f-]{36}$/i.test(String(c.id))){ toast('No exemplo não dá: abre a gestão real.'); return; } var w=window.open('./?ver='+encodeURIComponent(c.id)+'#inicio','_blank'); if(!w) location.href='./?ver='+encodeURIComponent(c.id)+'#inicio'; }
     if(a==='copiar-convite'){ var cc=cli(location.hash.slice(9)); var tx=textoConvite(cc); var ok=function(){ toast('Mensagem copiada'); }; try{ navigator.clipboard.writeText(tx).then(ok,function(){ selTexto(); }); }catch(x){ selTexto(); } return; }
     if(a==='guardar-ps' && c){ var pv=document.getElementById('ps-dt').value; if(!pv){ toast('Escolhe a data e a hora.'); return; } guardarPS(c,new Date(pv).toISOString()); toast('Próxima sessão marcada. O jogador já vê a contagem.'); render(); return; }
     if(a==='limpar-ps' && c){ guardarPS(c,''); toast('Próxima sessão por marcar.'); render(); return; }
