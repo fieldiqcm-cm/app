@@ -611,6 +611,132 @@
      }
     ]
    }
+  },
+  {
+   "semana": "2026-12-28",
+   "tema": "Decisão · atacar a profundidade",
+   "segundos": 3,
+   "pergunta": "Qual era a melhor zona para *atacar a profundidade*?",
+   "quadro": [
+    {
+     "t": "adv",
+     "x": 70,
+     "y": 68
+    },
+    {
+     "t": "adv",
+     "x": 126,
+     "y": 66
+    },
+    {
+     "t": "adv",
+     "x": 184,
+     "y": 66
+    },
+    {
+     "t": "adv",
+     "x": 242,
+     "y": 68
+    },
+    {
+     "t": "adv",
+     "x": 97,
+     "y": 48
+    },
+    {
+     "t": "adv",
+     "x": 213,
+     "y": 48
+    },
+    {
+     "t": "zona",
+     "n": "1",
+     "x": 74,
+     "y": 6,
+     "w": 46,
+     "h": 30
+    },
+    {
+     "t": "zona",
+     "n": "2",
+     "x": 132,
+     "y": 6,
+     "w": 46,
+     "h": 30
+    },
+    {
+     "t": "zona",
+     "n": "3",
+     "x": 190,
+     "y": 6,
+     "w": 46,
+     "h": 30
+    },
+    {
+     "t": "colega",
+     "n": "A",
+     "x": 110,
+     "y": 130,
+     "bola": true
+    },
+    {
+     "t": "tu",
+     "x": 158,
+     "y": 100
+    }
+   ],
+   "opcoes": [
+    "1",
+    "2",
+    "3"
+   ],
+   "certa": "2",
+   "resposta": {
+    "titulo": "Era a *2*.",
+    "certo": "Boa! Atacaste o espaço entre os centrais, onde ninguém cobria.",
+    "errado": "Quase. Atrás da 1 e da 3 havia um adversário a cobrir. A 2 estava livre.",
+    "explica": "Para atacar a profundidade, procura o espaço entre dois defesas que não tenha ninguém a cobrir atrás, e arranca quando o colega levanta a cabeça.",
+    "setas": [
+     [
+      158,
+      92,
+      155,
+      30
+     ],
+     [
+      116,
+      122,
+      150,
+      34
+     ]
+    ],
+    "aneis": [
+     [
+      155,
+      21
+     ]
+    ],
+    "etiquetas": [
+     {
+      "x": 155,
+      "y": 48,
+      "txt": "LIVRE",
+      "cor": "ouro"
+     },
+     {
+      "x": 40,
+      "y": 22,
+      "txt": "COBERTO",
+      "cor": "vermelho"
+     },
+     {
+      "x": 266,
+      "y": 22,
+      "txt": "COBERTO",
+      "cor": "vermelho"
+     }
+    ]
+   }
   }
  ]
 }
