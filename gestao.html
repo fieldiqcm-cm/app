@@ -92,6 +92,9 @@ h2{margin:0;font-size:12px;font-weight:800;letter-spacing:1.6px;color:var(--dim)
 .pz-in input::placeholder{color:var(--dim);opacity:.6;font-weight:600}.pz-in input:focus{outline:2px solid var(--gold);outline-offset:1px}
 .pz-in i{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-style:normal;color:var(--dim);font-size:13px}
 .msg.msg-q{max-width:min(100%,380px)}
+.vd-ov{position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.8);display:flex;align-items:center;justify-content:center;padding:16px}
+.vd-box{width:min(100%,960px);background:#111;border-radius:16px;overflow:hidden}.vd-top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 8px 8px 14px;color:#F2EEE2}
+.vd-box video{display:block;width:100%;max-height:78vh;background:#000}
 .ped-g{display:flex;flex-direction:column;gap:10px}
 .ped-g .pg-top{display:flex;gap:12px;align-items:flex-start}
 .ped-g .pg-ic{width:36px;height:36px;border-radius:10px;background:var(--gold);color:#111;display:grid;place-items:center;flex-shrink:0;font-size:14px}
@@ -454,6 +457,16 @@ details.an[open] > summary{border-bottom:1px solid var(--line)}
   var PED_SEG={ped:['pag','Confirmar pagamento'],jp:['pag','Confirmar pagamento'],pag:['pre','Começar'],pre:['ent','Marcar entregue']};
   var PED_CONF=null;
   function eurP(v){ v=+v||0; return (v%1?v.toFixed(2).replace('.',','):String(v))+' €'; }
+  // vídeo da sessão aberto por cima da gestão (sem abrir janelas novas)
+  function verVideo(u, nome){
+    var ov=document.createElement('div'); ov.className='vd-ov'; ov.setAttribute('role','dialog'); ov.setAttribute('aria-label',nome);
+    ov.innerHTML='<div class="vd-box"><div class="vd-top"><strong></strong><button type="button" class="iconbtn" aria-label="Fechar">×</button></div><video controls playsinline autoplay></video></div>';
+    ov.querySelector('strong').textContent=nome; ov.querySelector('video').src=u;
+    var fecha=function(){ var v=ov.querySelector('video'); v.pause(); v.removeAttribute('src'); v.load(); ov.remove(); document.removeEventListener('keydown',tec); };
+    var tec=function(e){ if(e.key==='Escape') fecha(); };
+    ov.addEventListener('click',function(e){ if(e.target===ov||e.target.closest('.iconbtn')) fecha(); }); document.addEventListener('keydown',tec);
+    document.body.appendChild(ov);
+  }
   function vLoja(){
     var tratar=PEDIDOS.filter(function(p){return p.estado==='ped'||p.estado==='jp';}), curso=PEDIDOS.filter(function(p){return p.estado==='pag'||p.estado==='pre';}), fim=PEDIDOS.filter(function(p){return p.estado==='ent'||p.estado==='can';});
     var mes=new Date().toISOString().slice(0,7), recebido=PEDIDOS.filter(function(p){ return ['pag','pre','ent'].indexOf(p.estado)>=0 && String(p.atualizado_em||p.criado_em).slice(0,7)===mes; }).reduce(function(a,p){return a+(+p.valor||0);},0);
@@ -979,7 +992,7 @@ details.an[open] > summary{border-bottom:1px solid var(--line)}
     if(t.dataset.pdfrm!==undefined && c){ var ri=+t.dataset.pdfrm, ra=anEcra(c,ri); if(window.__fiqPdfRm) window.__fiqPdfRm(c,ra); else pdfApagar(c.id+'|'+ra.id).catch(function(){}); ra.pdfNome=''; ra.pdfTam=0; document.getElementById('pdfc-'+ri).outerHTML=pdfCampo(c,ra,ri); toast('PDF tirado. Carrega em Guardar para atualizar o cliente.'); return; }
     if(t.dataset.moadd!==undefined && c){ var mi=+t.dataset.moadd, man=anEcra(c,mi); ANABERTA[c.id+'|'+man.id]=1; stashCampos(mi,man); stashNotas(mi,man,c); man.momentos=lerMomentos(mi); man.momentos.push({v:'',t:'bom',a:'',d:''}); SEM_ESCRITO=true; render(); var rs=document.querySelectorAll('[data-mo="'+mi+'"] .mo-v'); if(rs.length) rs[rs.length-1].focus(); return; }
     if(t.dataset.morm && c){ var mr=t.dataset.morm.split(':'), man2=anEcra(c,mr[0]); ANABERTA[c.id+'|'+man2.id]=1; stashCampos(+mr[0],man2); stashNotas(+mr[0],man2,c); man2.momentos=lerMomentos(+mr[0]); man2.momentos.splice(+mr[1],1); SEM_ESCRITO=true; render(); return; }
-    if(t.dataset.vdver!==undefined && c){ var wa=anEcra(c,t.dataset.vdver); if(wa&&window.__fiqVideoUrl) window.__fiqVideoUrl(wa).then(function(u){ var w=window.open(u,'_blank'); if(!w) location.href=u; }).catch(function(){ toast('Não foi possível abrir o vídeo.'); }); return; }
+    if(t.dataset.vdver!==undefined && c){ var wa=anEcra(c,t.dataset.vdver); if(wa&&window.__fiqVideoUrl) window.__fiqVideoUrl(wa).then(function(u){ verVideo(u, wa.nome||'Vídeo'); }).catch(function(){ toast('Não foi possível abrir o vídeo.'); }); return; }
     if(t.dataset.vdrm!==undefined && c){ var ra2=anEcra(c,t.dataset.vdrm); if(!ra2) return; window.__fiqVideoRm(ra2).then(function(){ vdRefresca(c,ra2); toast('Vídeo retirado.'); }).catch(function(){ toast('Não foi possível tirar o vídeo. Tenta outra vez.'); }); return; }
     if(t.dataset.apagar!==undefined && c){ e.preventDefault(); var xa=anEcra(c,t.dataset.apagar); if(xa){ APAGAR=c.id+'|'+xa.id; ANABERTA[APAGAR]=1; render(); var cf=V.querySelector('.del-conf'); if(cf){ var dd=cf.closest('details'); if(dd) dd.open=true; cf.scrollIntoView({behavior:'smooth',block:'center'}); } } return; }
     if(t.dataset.apagarNao!==undefined){ APAGAR=''; render(); return; }
@@ -1008,7 +1021,7 @@ details.an[open] > summary{border-bottom:1px solid var(--line)}
       render(); return; }
     var a=t.dataset.acao;
     if(a==='sair'){ terminarSessao(); return; }
-    if(a==='ver-como'){ if(!/^[0-9a-f-]{36}$/i.test(String(c.id))){ toast('No exemplo não dá: abre a gestão real.'); return; } var w=window.open('./?ver='+encodeURIComponent(c.id)+'#inicio','_blank'); if(!w) location.href='./?ver='+encodeURIComponent(c.id)+'#inicio'; }
+    if(a==='ver-como'){ if(!/^[0-9a-f-]{36}$/i.test(String(c.id))){ toast('No exemplo não dá: abre a gestão real.'); return; } location.href='./?ver='+encodeURIComponent(c.id)+'#inicio'; }
     if(a==='copiar-convite'){ var cc=cli(location.hash.slice(9)); var tx=textoConvite(cc); var ok=function(){ toast('Mensagem copiada'); }; try{ navigator.clipboard.writeText(tx).then(ok,function(){ selTexto(); }); }catch(x){ selTexto(); } return; }
     if(a==='guardar-ps' && c){ var pv=document.getElementById('ps-dt').value; if(!pv){ toast('Escolhe a data e a hora.'); return; } guardarPS(c,new Date(pv).toISOString()); toast('Próxima sessão marcada. O jogador já vê a contagem.'); render(); return; }
     if(a==='limpar-ps' && c){ guardarPS(c,''); toast('Próxima sessão por marcar.'); render(); return; }
