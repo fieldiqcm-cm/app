@@ -132,6 +132,25 @@ body.ver-como .vc-faixa{display:flex;position:fixed;left:50%;bottom:calc(14px + 
 .mc-form .input{height:48px;font-size:15px;color-scheme:dark}
 .mc-form{display:flex;flex-direction:column;gap:10px}
 .mc-pend{background:rgba(224,160,59,.16);color:#E0A03B}
+.mc-ag{display:flex;flex-direction:column;gap:12px}
+.mc-mes{font-size:12px;font-weight:800;color:var(--muted);text-transform:capitalize}
+.mc-dias{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;padding:2px 2px 6px;margin:0 -2px;scrollbar-width:thin}
+.mc-dia{flex:none;scroll-snap-align:start;width:58px;height:74px;border-radius:14px;border:1.5px solid var(--line2);background:transparent;color:var(--fg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer;position:relative;font-family:inherit}
+.mc-dia small{font-size:11px;font-weight:800;color:var(--muted)}
+.mc-dia b{font:700 22px var(--display);line-height:1.1}
+.mc-dia i{font-style:normal;font-size:10px;font-weight:800;color:var(--dim);height:12px}
+.mc-dia.dom small{color:var(--dim)}
+.mc-dia.on{background:var(--gold);border-color:var(--gold);color:#111}.mc-dia.on small,.mc-dia.on i{color:#111}
+.mc-pt{position:absolute;top:6px;right:7px;width:7px;height:7px;border-radius:50%;background:var(--gold2)}
+.mc-dia.on .mc-pt{background:#111}
+.mc-gr{display:flex;flex-direction:column;gap:8px}
+.mc-gt{font-size:12px;font-weight:800;color:var(--muted)}.mc-gt em{font-style:normal;color:var(--gold2)}
+.mc-hrs{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:8px}
+.mc-hr{height:42px;border-radius:11px;border:1.5px solid var(--line2);background:transparent;color:var(--fg);font:800 14px var(--body);cursor:pointer;font-variant-numeric:tabular-nums}
+.mc-gr:first-of-type .mc-hr{border-color:color-mix(in srgb,var(--gold) 55%,var(--line2))}
+.mc-hr.on{background:var(--gold);border-color:var(--gold);color:#111}
+.mc-dia:focus-visible,.mc-hr:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+.mc-nl{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:800;color:var(--muted)}
 .msg.msg-mc .tx{white-space:pre-line;font-weight:700}
 .msg.msg-q{max-width:min(100%,360px)}
 .msg.msg-q .tx{display:block;margin-top:6px}
@@ -2251,19 +2270,43 @@ nav.tabs a{position:relative}
     (od[k] = od[k] || []).push({de: 'cli', sb: mm.sb, t: mm.t, q: 'Hoje, ' + String(ag.getHours()).padStart(2,'0') + 'h' + String(ag.getMinutes()).padStart(2,'0'), ts: Date.now()});
     gravaDuvC(od); mcModo = ''; renderMarc(); desenhaDuv(); try { renderFoco(); } catch(e){}
   }
+  var mcSel = {d: '', h: ''};
+  function mcAgenda(){
+    var ag = new Date(), hj = new Date(ag.getFullYear(), ag.getMonth(), ag.getDate()), est = FiqMarc.estado(lerDuvC()[idDuv()] || []);
+    var marc = null; try { var o = JSON.parse(localStorage.getItem('fiq-demo-proxsessao') || '{}'); if (o[emailAtual]) marc = new Date(o[emailAtual]); } catch(e){}
+    var DC = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'], h = '<div class="mc-ag">';
+    if (!mcSel.d){ var x0 = new Date(hj); if (ag.getHours() >= 21) x0.setDate(x0.getDate() + 1); mcSel.d = FiqMarc.iso(x0); }
+    var dSel = FiqMarc.data({d: mcSel.d, h: '00:00'});
+    h += '<div class="mc-mes">' + escH(['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'][dSel.getMonth()] + ' ' + dSel.getFullYear()) + '</div><div class="mc-dias" role="listbox" aria-label="Dia">';
+    for (var i = 0; i < 28; i++){
+      var x = new Date(hj); x.setDate(x.getDate() + i);
+      var k = FiqMarc.iso(x), tem = marc && marc > ag && FiqMarc.iso(marc) === k;
+      h += '<button type="button" class="mc-dia' + (k === mcSel.d ? ' on' : '') + (x.getDay() === 0 ? ' dom' : '') + '" data-mcd="' + k + '" aria-selected="' + (k === mcSel.d) + '"><small>' + (i === 0 ? 'Hoje' : DC[x.getDay()]) + '</small><b>' + x.getDate() + '</b>' + (x.getDate() === 1 || i === 0 ? '<i>' + FiqMarc.MES[x.getMonth()] + '</i>' : '<i></i>') + (tem ? '<span class="mc-pt" title="Sessão marcada"></span>' : '') + '</button>';
+    }
+    h += '</div>';
+    var horas = [], ehHoje = mcSel.d === FiqMarc.iso(hj);
+    for (var m = 9 * 60; m <= 22 * 60; m += 30){ var hh = Math.floor(m / 60), mm = m % 60; if (ehHoje && (hh * 60 + mm) <= ag.getHours() * 60 + ag.getMinutes() + 60) continue; horas.push(String(hh).padStart(2,'0') + ':' + String(mm).padStart(2,'0')); }
+    var bt = function(t){ return '<button type="button" class="mc-hr' + (t === mcSel.h ? ' on' : '') + '" data-mch="' + t + '">' + t.replace(':', 'h') + '</button>'; };
+    var noite = horas.filter(function(t){ return t >= '19:00'; }), dia = horas.filter(function(t){ return t < '19:00'; });
+    if (!horas.length) h += '<p class="mc-s">Hoje já não há horas. Escolhe outro dia.</p>';
+    if (noite.length) h += '<div class="mc-gr"><span class="mc-gt">Noite · <em>mais facilidade de horário depois das 19h</em></span><div class="mc-hrs">' + noite.map(bt).join('') + '</div></div>';
+    if (dia.length) h += '<div class="mc-gr"><span class="mc-gt">Manhã e tarde</span><div class="mc-hrs">' + dia.map(bt).join('') + '</div></div>';
+    h += '<label class="mc-nl"><span>Nota (opcional)</span><input type="text" class="input mc-n" maxlength="200" placeholder="Ex.: só consigo depois do treino" value="' + escH(mcSel.n || '') + '"></label>';
+    return h + '</div>';
+  }
   function renderMarc(){
     var el = document.getElementById('mc-card'); if (!el || !window.FiqMarc) return;
     var est = FiqMarc.estado(lerDuvC()[idDuv()] || []), lei = !!window.__fiqLeitura, h = '';
     var passou = est && est.data && est.data < new Date();
     var cab = function(p){ return '<div class="between"><span class="eyebrow" style="letter-spacing:1.8px">Próxima sessão</span>' + (p || '') + '</div>'; };
-    if (mcModo){
-      var pre = est && est.o && !passou ? est.o : null;
-      h = cab() + '<p class="mc-s">' + (mcModo === 'contra' ? 'Propõe outro dia e hora. A FieldIQ recebe um aviso e responde.' : 'Escolhe o dia e a hora que te dão jeito. A FieldIQ recebe um aviso e confirma ou propõe outra hora.') + '</p>' +
-        FiqMarc.formHTML(mcModo === 'contra' ? null : pre) + MC_NOTA +
-        '<div class="mc-bts"><button class="btn gold" type="button" data-mc="enviar">Enviar pedido</button><button class="btn ghost" type="button" data-mc="cancelar">Cancelar</button></div>';
+    if (mcModo || ((!est || passou) && !lei)){
+      var semData = !est || passou;
+      h = cab() + (semData && !mcModo ? '<div class="mc-q">Marca a tua próxima sessão</div>' : '') +
+        '<p class="mc-s">' + (mcModo === 'contra' ? 'Escolhe outro dia e hora. A FieldIQ recebe um aviso e responde.' : 'Escolhe o dia e a hora que te dão jeito. A FieldIQ recebe um aviso e confirma, ou propõe outra hora.') + '</p>' +
+        mcAgenda() +
+        '<div class="mc-bts"><button class="btn gold" type="button" data-mc="enviar"' + (mcSel.d && mcSel.h ? '' : ' disabled') + '>' + (mcSel.d && mcSel.h ? 'Pedir ' + escH(FiqMarc.quando(mcSel)) : 'Escolhe o dia e a hora') + '</button>' + (mcModo ? '<button class="btn ghost" type="button" data-mc="cancelar">Cancelar</button>' : '') + '</div>';
     } else if (!est || passou){
-      h = cab() + '<div class="mc-q">Ainda sem data marcada</div><p class="mc-s">Pede o dia e a hora da próxima sessão. Recebes a resposta aqui e num aviso.</p>' + MC_NOTA +
-        (lei ? '' : '<div class="mc-bts"><button class="btn gold" type="button" data-mc="pedir">Pedir data e hora</button></div>');
+      h = cab() + '<div class="mc-q">Ainda sem data marcada</div>';
     } else if (est.o.a === 'aceite'){
       h = cab('<span class="pill on">✓ Marcada</span>') + '<div class="mc-q">' + escH(FiqMarc.quando(est.o)) + '</div>' + (est.o.n ? '<div class="mc-nota">' + escH(est.o.n) + '</div>' : '') +
         '<p class="mc-s">Também vês a contagem decrescente no Início.</p>' + (lei ? '' : '<div class="mc-bts"><button class="btn ghost" type="button" data-mc="pedir">Pedir outra data</button></div>');
@@ -2277,19 +2320,28 @@ nav.tabs a{position:relative}
     el.innerHTML = h;
   }
   document.getElementById('mc-card').addEventListener('click', function(e){
+    var dd = e.target.closest('[data-mcd]'), hb = e.target.closest('[data-mch]');
+    if (dd || hb){ var ni = document.querySelector('#mc-card .mc-n'); if (ni) mcSel.n = ni.value;
+      if (dd){ mcSel.d = dd.dataset.mcd; mcSel.h = ''; var sl = document.querySelector('#mc-card .mc-dias'), sx = sl ? sl.scrollLeft : 0; renderMarc(); var s2 = document.querySelector('#mc-card .mc-dias'); if (s2) s2.scrollLeft = sx; }
+      else { mcSel.h = hb.dataset.mch; var sl2 = document.querySelector('#mc-card .mc-dias'), sx2 = sl2 ? sl2.scrollLeft : 0; renderMarc(); var s3 = document.querySelector('#mc-card .mc-dias'); if (s3) s3.scrollLeft = sx2; var eb = document.querySelector('#mc-card [data-mc="enviar"]'); if (eb) eb.scrollIntoView({block: 'nearest', behavior: 'smooth'}); }
+      return; }
     var b = e.target.closest('[data-mc]'); if (!b) return;
     var a = b.dataset.mc, est = FiqMarc.estado(lerDuvC()[idDuv()] || []);
-    if (a === 'pedir' || a === 'contra'){ if (soLeitura()) return; mcModo = a; renderMarc(); var i = document.querySelector('#mc-card .mc-d'); if (i) i.focus(); return; }
-    if (a === 'cancelar'){ mcModo = ''; renderMarc(); return; }
+    if (a === 'pedir' || a === 'contra'){ if (soLeitura()) return; mcModo = a; mcSel = {d: '', h: ''}; if (a === 'pedir' && est && est.deJogador && est.o.a !== 'aceite' && est.data > new Date()) mcSel = {d: est.o.d, h: est.o.h}; renderMarc(); return; }
+    if (a === 'cancelar'){ mcModo = ''; mcSel = {d: '', h: ''}; renderMarc(); return; }
     if (a === 'aceitar' && est){ mcEnviar('aceite', est.o); toast('Sessão marcada. A FieldIQ recebe um aviso.'); return; }
     if (a === 'enviar'){
-      var f = FiqMarc.lerForm(document.getElementById('mc-card')); if (!f) return;
-      if (f.erro){ toast(f.erro); return; }
+      if (soLeitura()) return;
+      var ni2 = document.querySelector('#mc-card .mc-n');
+      var f = {d: mcSel.d, h: mcSel.h, n: ni2 ? ni2.value.trim() : ''};
+      if (!f.d || !f.h){ toast('Escolhe o dia e a hora.'); return; }
+      if (FiqMarc.data(f) < new Date()){ toast('Escolhe uma hora que ainda não passou.'); return; }
+      mcSel = {d: '', h: ''};
       var tipo = mcModo === 'contra' ? 'contra' : 'pedido';
       mcEnviar(tipo, f); toast('Pedido enviado. Recebes um aviso com a resposta.');
     }
   });
-  window.addEventListener('hashchange', function(){ if (location.hash === '#pack'){ mcModo = ''; renderMarc(); } });
+  window.addEventListener('hashchange', function(){ if (location.hash === '#pack'){ mcModo = ''; mcSel = {d: '', h: ''}; renderMarc(); } });
   window.addEventListener('storage', function(e){
     if (e.key !== 'fiq-demo-duvidas') return;
     var est = FiqMarc.estado(lerDuvC()[idDuv()] || []); if (!mcModo) renderMarc(); try { renderFoco(); } catch(x){}
