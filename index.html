@@ -2310,13 +2310,13 @@ nav.tabs a{position:relative}
       h = cab() + '<div class="mc-q">Ainda sem data marcada</div>';
     } else if (est.o.a === 'aceite'){
       h = cab('<span class="pill on">✓ Marcada</span>') + '<div class="mc-q">' + escH(FiqMarc.quando(est.o)) + '</div>' + (est.o.n ? '<div class="mc-nota">' + escH(est.o.n) + '</div>' : '') +
-        '<p class="mc-s">Também vês a contagem decrescente no Início.</p>' + (lei ? '' : '<div class="mc-bts"><button class="btn ghost" type="button" data-mc="pedir">Pedir outra data</button></div>');
+        '<p class="mc-s">Também vês a contagem decrescente no Início.</p>' + ('<div class="mc-bts"><button class="btn ghost" type="button" data-mc="pedir">Pedir outra data</button></div>');
     } else if (est.deJogador){
       h = cab('<span class="pill mc-pend">À espera de resposta</span>') + '<div class="mc-q">' + escH(FiqMarc.quando(est.o)) + '</div>' + (est.o.n ? '<div class="mc-nota">' + escH(est.o.n) + '</div>' : '') +
-        '<p class="mc-s">Pedido enviado. A FieldIQ confirma ou propõe outra hora, e recebes um aviso.</p>' + (lei ? '' : '<div class="mc-bts"><button class="btn ghost" type="button" data-mc="pedir">Mudar o pedido</button></div>');
+        '<p class="mc-s">Pedido enviado. A FieldIQ confirma ou propõe outra hora, e recebes um aviso.</p>' + ('<div class="mc-bts"><button class="btn ghost" type="button" data-mc="pedir">Mudar o pedido</button></div>');
     } else {
       h = cab('<span class="pill mc-pend">Nova proposta</span>') + '<p class="mc-s" style="margin-top:-4px">A FieldIQ propõe:</p><div class="mc-q">' + escH(FiqMarc.quando(est.o)) + '</div>' + (est.o.n ? '<div class="mc-nota">' + escH(est.o.n) + '</div>' : '') +
-        (lei ? '' : '<div class="mc-bts"><button class="btn gold" type="button" data-mc="aceitar">Aceitar</button><button class="btn ghost" type="button" data-mc="contra">Propor outra data</button></div>');
+        ('<div class="mc-bts"><button class="btn gold" type="button" data-mc="aceitar">Aceitar</button><button class="btn ghost" type="button" data-mc="contra">Propor outra data</button></div>');
     }
     el.innerHTML = h;
   }
@@ -2328,7 +2328,7 @@ nav.tabs a{position:relative}
       return; }
     var b = e.target.closest('[data-mc]'); if (!b) return;
     var a = b.dataset.mc, est = FiqMarc.estado(lerDuvC()[idDuv()] || []);
-    if (a === 'pedir' || a === 'contra'){ if (soLeitura()) return; mcModo = a; mcSel = {d: '', h: ''}; if (a === 'pedir' && est && est.deJogador && est.o.a !== 'aceite' && est.data > new Date()) mcSel = {d: est.o.d, h: est.o.h}; renderMarc(); return; }
+    if (a === 'pedir' || a === 'contra'){ mcModo = a; mcSel = {d: '', h: ''}; if (a === 'pedir' && est && est.deJogador && est.o.a !== 'aceite' && est.data > new Date()) mcSel = {d: est.o.d, h: est.o.h}; renderMarc(); return; }
     if (a === 'cancelar'){ mcModo = ''; mcSel = {d: '', h: ''}; renderMarc(); return; }
     if (a === 'aceitar' && est){ mcEnviar('aceite', est.o); toast('Sessão marcada. A FieldIQ recebe um aviso.'); return; }
     if (a === 'enviar'){
@@ -3082,7 +3082,8 @@ nav.tabs a{position:relative}
         if (r.error) throw r.error;
         if (!r.data) throw new Error('FIQ_SEM_FICHA');
         cli = r.data;
-        if (window.__fiqLeitura){ var vn = document.getElementById('vc-nome'); if (vn) vn.textContent = (cli.email || '').split('@')[0]; }
+        if (window.__fiqLeitura){ var vn = document.getElementById('vc-nome'); if (vn) vn.textContent = (cli.email || '').split('@')[0];
+          SB.from('push_subs').select('endpoint', {count: 'exact', head: true}).eq('cliente_id', cli.id).then(function(r){ if (!r.error){ window.__fiqVcSubs = r.count || 0; try { poeBannerAvisos(); } catch(e){} } }); }
         var semLoja = !!(cli && cli.precos && cli.precos.loja === false); document.body.classList.toggle('sem-loja', semLoja); if (semLoja && location.hash === '#loja') location.hash = 'perfil';
         return Promise.all([
           SB.from('perfis').select('dados').eq('cliente_id', cli.id).maybeSingle(),
@@ -3230,12 +3231,15 @@ nav.tabs a{position:relative}
         document.getElementById('avisos-bt').addEventListener('click', ativarAvisos);
       }
       var falta = iosP && !standaloneP, negado = podePush && Notification.permission === 'denied';
-      var mostrar = ativo() && !window.__fiqLeitura && (falta || negado || (podePush && Notification.permission === 'default'));
+      // no "ver como o cliente" mostra o que o cliente vê: o aviso aparece se ele ainda não tem avisos ligados em nenhum aparelho
+      if (window.__fiqLeitura){ b.hidden = !(ativo() && window.__fiqVcSubs === 0); document.getElementById('avisos-bt').hidden = false; return; }
+      var mostrar = ativo() && (falta || negado || (podePush && Notification.permission === 'default'));
       b.hidden = !mostrar;
       if (negado && !falta){ document.getElementById('avisos-sub').textContent = 'os avisos estão bloqueados: nas definições do telemóvel, permite as notificações da FieldIQ.'; document.getElementById('avisos-bt').hidden = true; }
       if (falta){ document.getElementById('avisos-sub').textContent = 'instala primeiro a app no ecrã principal (Partilhar → Adicionar ao ecrã principal).'; document.getElementById('avisos-bt').hidden = true; }
     }
     function ativarAvisos(){
+      if (soLeitura()) return;
       if (!podePush){ toast('Este navegador não recebe avisos. Instala a app.'); return; }
       Notification.requestPermission().then(function(p){
         if (p !== 'granted'){ toast('Avisos desligados. Podes ligá-los nas definições do telemóvel.'); poeBannerAvisos(); return; }
