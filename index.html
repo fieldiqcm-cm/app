@@ -1375,6 +1375,7 @@ nav.tabs a{position:relative}
       <div class="between"><span class="eyebrow" style="letter-spacing:1.8px">Antes da próxima sessão</span></div>
       <div class="foco-cont" id="foco-cont" aria-live="off"><div class="fc-b"><b id="fc-d">0</b><small>dias</small></div><div class="fc-b"><b id="fc-h">0</b><small>horas</small></div><div class="fc-b"><b id="fc-m">0</b><small>min</small></div></div>
       <div class="sub" id="foco-quando" style="margin:0"></div>
+      <a class="btn gold" id="foco-mc" href="#pack" hidden style="height:48px;margin-top:10px;text-decoration:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Abrir a agenda e marcar</a>
       <div class="foco-tit">Revê isto antes da sessão</div>
       <div class="foco-lista" id="foco-lista"></div>
       <a class="foco-link" href="#analise" id="foco-link">Rever a análise →</a>
@@ -2299,7 +2300,7 @@ nav.tabs a{position:relative}
     var est = FiqMarc.estado(lerDuvC()[idDuv()] || []), lei = !!window.__fiqLeitura, h = '';
     var passou = est && est.data && est.data < new Date();
     var cab = function(p){ return '<div class="between"><span class="eyebrow" style="letter-spacing:1.8px">Próxima sessão</span>' + (p || '') + '</div>'; };
-    if (mcModo || ((!est || passou) && !lei)){
+    if (mcModo || !est || passou){
       var semData = !est || passou;
       h = cab() + (semData && !mcModo ? '<div class="mc-q">Marca a tua próxima sessão</div>' : '') +
         '<p class="mc-s">' + (mcModo === 'contra' ? 'Escolhe outro dia e hora. A FieldIQ recebe um aviso e responde.' : 'Escolhe o dia e a hora que te dão jeito. A FieldIQ recebe um aviso e confirma, ou propõe outra hora.') + '</p>' +
@@ -2867,10 +2868,11 @@ nav.tabs a{position:relative}
       var mq = null; try { mq = FiqMarc.estado(lerDuvC()[idDuv()] || []); if (mq && (!mq.data || mq.data < new Date() || mq.o.a === 'aceite')) mq = null; } catch(e){}
       if (mq && mq.deJogador) q.innerHTML = 'Pediste ' + escH(FiqMarc.quando(mq.o)) + '. À espera da resposta da FieldIQ. <a href="#pack" style="font-weight:800">Ver ›</a>';
       else if (mq) q.innerHTML = 'A FieldIQ propõe ' + escH(FiqMarc.quando(mq.o)) + '. <a href="#pack" style="font-weight:800">Aceitar ou propor outra ›</a>';
-      else q.innerHTML = 'Por marcar. <a href="#pack" style="font-weight:800">Propor dia e hora ›</a>';
+      else q.textContent = 'Ainda sem data. Escolhe o dia e a hora na agenda.';
+      var fb = document.getElementById('foco-mc'); if (fb){ fb.hidden = !!mq; }
       if (psd){ psd.textContent = 'Por marcar'; pss.textContent = 'o analista marca a data'; }
     } else {
-      cont.style.display = '';
+      cont.style.display = ''; var fb2 = document.getElementById('foco-mc'); if (fb2) fb2.hidden = true;
       q.textContent = DIAS[d.getDay()] + ', ' + d.getDate() + ' ' + MESES[d.getMonth()] + ' · ' + String(d.getHours()).padStart(2,'0') + 'h' + String(d.getMinutes()).padStart(2,'0');
       if (psd){ psd.textContent = DIAS[d.getDay()] + ', ' + d.getDate() + ' ' + MESES[d.getMonth()]; pss.textContent = 'às ' + String(d.getHours()).padStart(2,'0') + 'h' + String(d.getMinutes()).padStart(2,'0'); }
     }
