@@ -150,7 +150,48 @@ label.l{font-size:12px;font-weight:800;color:var(--muted);letter-spacing:.6px}
 .msg .sb{display:block;font-size:10px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;margin-bottom:4px;opacity:.75}
 .msg.cli2{align-self:flex-start;background:var(--field);border:1px solid var(--line);border-bottom-left-radius:4px}
 .msg.eu{align-self:flex-end;background:var(--ink);color:var(--on-ink);border-bottom-right-radius:4px}
-.msg.msg-mc{white-space:pre-line;font-weight:700}
+/* agenda */
+.ag-top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px}
+.ag-ctl{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ag-ctl .btn{width:auto;min-width:44px}
+.ag-mes{font-weight:800;min-width:140px;text-align:center;font-size:14px}
+.ag-grid{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:12px;align-items:start}
+.ag-cal{padding:0!important;overflow:hidden}
+.ag-sc{overflow-x:auto}
+.ag-wk{display:grid;grid-template-columns:44px repeat(7,minmax(86px,1fr));min-width:660px}
+.ag-hd{position:sticky;top:0;background:var(--card);border-bottom:1px solid var(--line);padding:8px 4px;text-align:center;font-size:12px;color:var(--dim);font-weight:800;z-index:2}
+.ag-hd b{display:block;font:700 19px var(--display);color:var(--fg)}
+.ag-hd.hj b{background:var(--cobre);color:var(--on-cobre);border-radius:99px;width:32px;height:32px;line-height:32px;margin:2px auto 0}
+.ag-hr{font-size:11px;color:var(--dim);text-align:right;padding:3px 6px 0;height:46px;border-top:1px solid var(--line)}
+.ag-cel{height:46px;border-left:1px solid var(--line);border-top:1px solid var(--line);position:relative;cursor:pointer}
+.ag-cel:hover{background:var(--warn-bg)}
+.ag-cel.passou{background:repeating-linear-gradient(135deg,transparent 0 6px,var(--line) 6px 7px);cursor:default;opacity:.6}
+.ag-cel.alvo{outline:2px dashed var(--cobre);outline-offset:-2px}
+.ag-ev{position:absolute;left:3px;right:3px;top:2px;min-height:42px;border-radius:9px;padding:4px 6px;font:700 11px/1.3 var(--body);z-index:1;text-align:left;cursor:pointer;border:0;overflow:hidden}
+.ag-ev b{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ag-ev.marc{background:var(--ink);color:var(--on-ink)}
+.ag-ev.prop{background:var(--warn-bg);border:2px dashed var(--warn);color:var(--fg)}
+.ag-ev.esp{background:var(--card);border:2px dashed var(--cobre);color:var(--cobre)}
+.ag-leg{display:flex;flex-wrap:wrap;gap:12px;padding:10px 12px;border-top:1px solid var(--line);font-size:12px;color:var(--dim)}
+.ag-leg i{display:inline-block;width:13px;height:13px;border-radius:4px;vertical-align:-2px;margin-right:6px}
+.ag-leg i.marc{background:var(--ink)}.ag-leg i.prop{background:var(--warn-bg);border:2px dashed var(--warn)}.ag-leg i.esp{border:2px dashed var(--cobre)}
+.ag-dica{flex-basis:100%}
+.ag-pn{display:flex;flex-direction:column;gap:12px}
+.ag-box h2{font:800 12px var(--body);letter-spacing:.06em;color:var(--dim);margin:0 0 10px;text-transform:none}
+.ag-pr{border:1.5px solid var(--warn);background:var(--warn-bg);border-radius:14px;padding:10px 12px;margin-bottom:10px;display:flex;flex-direction:column;gap:6px}
+.ag-pr small{font-size:11.5px;color:var(--warn);font-weight:800}
+.ag-pr .ag-q{font:700 17px var(--display)}
+.ag-pr .ag-n{font-size:12.5px;font-style:italic;color:var(--muted)}
+.ag-pr .btn{flex:1;width:auto;white-space:nowrap;padding:0 10px}
+.ag-it{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:13px;text-decoration:none;color:inherit}
+.ag-it:first-of-type{border-top:0}.ag-it>span>span{display:block;color:var(--dim)}
+.ag-it em{font-style:normal;font-weight:800;font-size:12px;white-space:nowrap}.ag-it em.marc{color:var(--ok)}.ag-it em.esp{color:var(--cobre)}
+.ag-ov{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:16px;z-index:50}
+.ag-ov[hidden]{display:none}
+.ag-dlg{background:var(--card);color:var(--fg);border-radius:18px;padding:18px;width:min(440px,100%);display:flex;flex-direction:column;gap:12px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.ag-dlg h3{font:700 21px var(--display);margin:0}
+.ag-sel{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:800;color:var(--muted)}
+@media (max-width:900px){.ag-grid{grid-template-columns:1fr}.ag-pn{order:-1}}
 .mc-box{border:1.5px solid var(--warn);background:var(--warn-bg);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
 .mc-box.ok{border-color:var(--ok);background:var(--ok-bg)}
 .mc-box .mc-t{font-size:11px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:var(--warn)}
@@ -161,7 +202,7 @@ label.l{font-size:12px;font-weight:800;color:var(--muted);letter-spacing:.6px}
 .mc-form{display:flex;flex-direction:column;gap:8px}
 .mc-form label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:800;color:var(--muted);min-width:0}
 .lock{font-size:13px;color:var(--dim);border:1px dashed var(--line2);border-radius:12px;padding:12px}
-nav.tabs{flex-shrink:0;border-top:1px solid var(--line2);background:var(--nav);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding-bottom:max(8px, env(safe-area-inset-bottom,0px))}
+nav.tabs{flex-shrink:0;border-top:1px solid var(--line2);background:var(--nav);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding-bottom:max(8px, env(safe-area-inset-bottom,0px))}
 nav.tabs a{height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-decoration:none;color:var(--dim);font-size:11px;font-weight:800;position:relative}
 nav.tabs a[aria-current="page"]{color:var(--cobre)}
 nav.tabs .badge{top:6px;right:calc(50% - 22px)}
@@ -385,6 +426,7 @@ details.an[open] > summary{border-bottom:1px solid var(--line)}
     <div class="side-brand"><img class="em-img" src="assets/icons/emblema-96.png" width="34" height="34" alt=""><span><span class="wm">Field<b>IQ</b></span></span><span class="tag">Gestão</span></div>
     <a href="#painel" data-t="painel"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Painel</a>
     <a href="#clientes" data-t="clientes"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21c1.2-3.5 3.8-5 7-5s5.8 1.5 7 5"/><path d="M16 4a4 4 0 0 1 0 8"/><path d="M19 16c1.5.8 2.4 2.5 3 5"/></svg>Clientes</a>
+    <a href="#agenda" data-t="agenda" style="position:relative"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M8 14h3v3H8z"/></svg>Agenda<span class="badge" id="tab-badge-ag" hidden>0</span></a>
     <a href="#duvidas" data-t="duvidas"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>Dúvidas<span class="badge" id="tab-badge" hidden>0</span></a>
     <a href="#loja" data-t="loja" style="position:relative"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>Loja<span class="badge" id="tab-badge-loja" hidden></span></a>
     <button class="nav-tema tema-btn" type="button" data-tema-toggle aria-label="Mudar o modo de cor"><svg class="ico-sol" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="ico-lua" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><span>Claro / escuro</span></button>
@@ -441,13 +483,15 @@ details.an[open] > summary{border-bottom:1px solid var(--line)}
     Object.keys(o).forEach(function(id){
       var v=conversas.filter(function(x){ return x.cli===id; })[0];
       if(!v){ v={cli:id, jogo:'Dúvidas', lida:false, msgs:[], base:[]}; conversas.push(v); }
-      v.msgs=v.base.concat(o[id]||[]);
+      var tudo=v.base.concat(o[id]||[]), ehM=function(m){ return !!(window.FiqMarc && FiqMarc.eh(m)); };
+      v.msgs=tudo.filter(function(m){ return !ehM(m); }); v.mc=tudo.filter(ehM);
     });
   }
   window.addEventListener('storage', function(e){
     if(e.key!=='fiq-demo-duvidas') return;
-    var antes=porResponder().length; syncDuvidas(); render();
+    var antes=porResponder().length, antesM=mcPend().length; syncDuvidas(); render();
     if(porResponder().length>antes){ var v=porResponder()[0], c=cli(v.cli); toast('Nova dúvida de '+(c?nomeDe(c):'um cliente')+'.'); }
+    else if(mcPend().length>antesM){ var vm=mcPend()[0], cm=cli(vm.cli); toast('Nova proposta de sessão de '+(cm?nomeDe(cm):'um cliente')+'. Vê na Agenda.'); }
   });
   var ESTADOS = ['Recebido','Em análise','Pronto','Sessão marcada','Concluída'];
   var POSICOES = ['Defesa central','Lateral','Médio','Interior','Extremo','Avançado'];
@@ -513,7 +557,7 @@ details.an[open] > summary{border-bottom:1px solid var(--line)}
   function falta(c){ return Math.max(0, valor(c) - pago(c)); }
   function estPag(c){ var p=pago(c), v=valor(c); return p>=v ? ['Pago','p-ok'] : (p>0 ? ['Parcial','p-warn'] : ['Por pagar','p-bad']); }
   function nivelAtual(c){ if(ePack(c)) return c.pack; var a=anPagas(c)[0]; return (a&&a.nivel)||c.pack; }
-  function porAbrir(v){ var u=v.msgs[v.msgs.length-1]; if(!u||u.de!=='cli') return false; var mo=window.FiqMarc?FiqMarc.ler(u.t):null; return !(mo && mo.a==='aceite'); }
+  function porAbrir(v){ var u=v.msgs[v.msgs.length-1]; return !!(u && u.de==='cli'); }
   function porResponder(){ return conversas.filter(porAbrir); }
   var tT, tEl=document.getElementById('toast');
   function toast(m){ tEl.textContent=m; tEl.hidden=false; clearTimeout(tT); tT=setTimeout(function(){ tEl.hidden=true; },2600); }
@@ -622,6 +666,7 @@ details.an[open] > summary{border-bottom:1px solid var(--line)}
       '<a class="card kpi" href="#clientes"><b>'+curso.length+'</b><span>Análises em curso</span></a>'+
       '<a class="card kpi" href="#clientes"><b>'+clientes.length+'</b><span>Clientes ativos</span></a></div>'+
       (window.__fiqAvisosG ? window.__fiqAvisosG() : '')+
+      (mcPend().length?'<a class="card loja-av" href="#agenda"><b>'+mcPend().length+'</b> proposta'+(mcPend().length===1?'':'s')+' de sessão por responder<span>Agenda ›</span></a>':'')+
       (pedPorTratar().length?'<a class="card loja-av" href="#loja"><b>'+pedPorTratar().length+'</b> pedido'+(pedPorTratar().length===1?'':'s')+' da loja por tratar<span>Ver ›</span></a>':'')+
       '<h2>A fazer</h2><div class="lista">';
     pr.forEach(function(v){ var c=cli(v.cli); h+='<a class="card cli" href="#conversa-'+conversas.indexOf(v)+'"><span class="dot"></span><span style="flex:1"><span class="nm">Responder a '+esc(nomeDe(c))+'</span><span class="ds" style="display:block">"'+esc(v.msgs[v.msgs.length-1].t)+'"</span></span></a>'; });
@@ -711,7 +756,7 @@ details.an[open] > summary{border-bottom:1px solid var(--line)}
     h+=card('sec-analises','Análises','<span class="row" style="gap:6px">'+(temGratis(c)?'':'<button class="btn ghost small" type="button" data-acao="nova-gratis" title="1.ª sessão comercial, gratuita: não conta nas sessões">+ Sessão gratuita</button>')+'<button class="btn ghost small" type="button" data-acao="nova-analise">+ Nova</button></span>',an);
     // sessões + pagamento
     var sp='', psv=proxSessao(c), psl=psv?(function(d){ return new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,16); })(new Date(psv)):'';
-    var mci=convDe(c); if(mci>=0){ var mbx=mcBox(conversas[mci],c); if(mbx) sp+=mbx+'<a class="btn ghost small" href="#conversa-'+mci+'" style="align-self:flex-start">Ver conversa</a>'; }
+    sp+=mcBox(c);
     sp+='<div class="campo"><label class="l" for="ps-dt">Próxima sessão (o jogador vê a contagem decrescente no Início)</label><div class="row" style="gap:8px;flex-wrap:wrap"><input class="input" type="datetime-local" id="ps-dt" value="'+psl+'" style="flex:1;min-width:200px"><button class="btn ink small" type="button" data-acao="guardar-ps">Guardar</button>'+(psv?'<button class="btn ghost small" type="button" data-acao="limpar-ps">Por marcar</button>':'')+'</div></div><div class="sep"></div>';
     if(ePack(c)){
       sp+='<div class="it"><span><strong>Pack de 4 · '+c.pack+'</strong> · o mesmo nível nas 4 sessões</span></div>'+
@@ -769,29 +814,21 @@ details.an[open] > summary{border-bottom:1px solid var(--line)}
   }
   function vDuvidas(){
     var h='<div><div class="eyebrow">'+porResponder().length+' por responder</div><h1>Dúvidas</h1></div><div class="lista">';
-    conversas.slice().sort(function(a,b){ return porAbrir(b)-porAbrir(a); }).forEach(function(v){
+    conversas.filter(function(v){ return v.msgs.length; }).sort(function(a,b){ return porAbrir(b)-porAbrir(a); }).forEach(function(v){
       var c=cli(v.cli), u=v.msgs[v.msgs.length-1], aberta=porAbrir(v);
-      h+='<a class="card cli" href="#conversa-'+conversas.indexOf(v)+'">'+(aberta?'<span class="dot"></span>':'')+avHtml(c,'')+'<span style="flex:1;min-width:0"><span class="nm">'+esc(nomeDe(c))+' · '+esc(v.jogo)+'</span><span class="ds" style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+(u.de==='eu'?'Tu: ':'')+esc(window.FiqMarc&&FiqMarc.eh(u.t)?FiqMarc.resumo(u.t,u.de==='cli'):window.FiqQuadro?FiqQuadro.resumo(u.t):u.t)+'</span></span><span class="pill '+(aberta?'p-bad':'p-ok')+'">'+(aberta?'Responder':'Respondida')+'</span></a>';
+      h+='<a class="card cli" href="#conversa-'+conversas.indexOf(v)+'">'+(aberta?'<span class="dot"></span>':'')+avHtml(c,'')+'<span style="flex:1;min-width:0"><span class="nm">'+esc(nomeDe(c))+' · '+esc(v.jogo)+'</span><span class="ds" style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+(u.de==='eu'?'Tu: ':'')+esc(window.FiqQuadro?FiqQuadro.resumo(u.t):u.t)+'</span></span><span class="pill '+(aberta?'p-bad':'p-ok')+'">'+(aberta?'Responder':'Respondida')+'</span></a>';
     });
     return h+'</div>';
   }
-  // Marcação da próxima sessão (pedido do jogador → aceitar ou contraproposta)
-  var MC_CONTRA=null;
-  function mcEstado(v){ return window.FiqMarc ? FiqMarc.estado(v?v.msgs:[]) : null; }
+  // ===== Agenda: marcações das sessões (o jogador propõe → aceitar ou contraproposta). Não passa pelas Dúvidas. =====
+  var AG_INI=null, AG_DRAG=null, AG_DIAS=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+  function mcEstado(v){ return (window.FiqMarc && v) ? FiqMarc.estado(v.mc||[]) : null; }
   function convDe(c){ for(var i=0;i<conversas.length;i++) if(conversas[i].cli===c.id) return i; return -1; }
-  function mcBox(v,c){
-    var est=mcEstado(v); if(!est || !est.data || est.data<new Date()) return '';
-    var ci=String(v.cli), nota=est.o.n?'<div class="mc-nota">'+esc(est.o.n)+'</div>':'';
-    if(est.o.a==='aceite') return '<div class="mc-box ok"><span class="mc-t">✓ Sessão marcada'+(est.deJogador?' · o jogador aceitou':'')+'</span><div class="mc-q">'+esc(FiqMarc.quando(est.o))+'</div>'+nota+'</div>';
-    if(!est.deJogador) return '<div class="mc-box"><span class="mc-t">Enviaste uma contraproposta · à espera do jogador</span><div class="mc-q">'+esc(FiqMarc.quando(est.o))+'</div>'+nota+'</div>';
-    var h='<div class="mc-box"><span class="mc-t">'+(est.o.a==='contra'?'O jogador propõe outra data':'Pedido de marcação')+'</span><div class="mc-q">'+esc(FiqMarc.quando(est.o))+'</div>'+nota;
-    if(MC_CONTRA===ci) h+=FiqMarc.formHTML('g',{d:est.o.d,h:est.o.h})+'<div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn ink small" type="button" data-mcg="enviar" data-mcc="'+esc(ci)+'">Enviar contraproposta</button><button class="btn ghost small" type="button" data-mcg="cancelar">Cancelar</button></div>';
-    else h+='<div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn ink small" type="button" data-mcg="aceitar" data-mcc="'+esc(ci)+'">Aceitar</button><button class="btn ghost small" type="button" data-mcg="contra" data-mcc="'+esc(ci)+'">Contraproposta</button></div>';
-    return h+'</div>';
-  }
+  function convCli(cid){ return conversas.filter(function(x){ return String(x.cli)===String(cid); })[0]; }
+  function mcPend(){ var ag=new Date(); return conversas.filter(function(v){ var e=mcEstado(v); return e && e.deJogador && e.o.a!=='aceite' && e.data && e.data>ag && cli(v.cli); }).sort(function(x,y){ return mcEstado(x).data-mcEstado(y).data; }); }
   function mcEnviar(cid,a,o){
-    var ag=new Date(), od=lerDuv();
-    (od[cid]=od[cid]||[]).push({de:'eu',sb:'Analista',t:FiqMarc.criar(a,o.d,o.h,o.n),q:'Hoje, '+String(ag.getHours()).padStart(2,'0')+'h'+String(ag.getMinutes()).padStart(2,'0'),ts:Date.now()});
+    var ag=new Date(), od=lerDuv(), mm=FiqMarc.criar(a,o.d,o.h,o.n);
+    (od[cid]=od[cid]||[]).push({de:'eu',sb:mm.sb,t:mm.t,q:'Hoje, '+String(ag.getHours()).padStart(2,'0')+'h'+String(ag.getMinutes()).padStart(2,'0'),ts:Date.now()});
     gravaDuv(od);
   }
   // quando o jogador aceita a contraproposta, a data passa para a ficha (contagem no Início)
@@ -807,10 +844,123 @@ details.an[open] > summary{border-bottom:1px solid var(--line)}
     });
     if(mudou) try{ localStorage.setItem('fiq-mc-aplicado',JSON.stringify(ap)); }catch(e){}
   }
+  function agEventos(){
+    var ev=[], ag=new Date();
+    clientes.forEach(function(c){
+      var ps=proxSessao(c), d=ps?new Date(ps):null, est=mcEstado(convCli(c.id));
+      if(d && !isNaN(d) && d>ag) ev.push({c:c,t:'marc',dt:d});
+      if(est && est.o.a!=='aceite' && est.data && est.data>ag) ev.push({c:c,t:est.deJogador?'prop':'esp',dt:est.data,o:est.o});
+    });
+    return ev.sort(function(x,y){ return x.dt-y.dt; });
+  }
+  function agSeg(x){ var y=new Date(x); y.setHours(0,0,0,0); y.setDate(y.getDate()-((y.getDay()+6)%7)); return y; }
+  function agHM(x){ return String(x.getHours()).padStart(2,'0')+'h'+String(x.getMinutes()).padStart(2,'0'); }
+  // caixa na ficha do cliente (proposta por responder)
+  function mcBox(c){
+    var est=mcEstado(convCli(c.id)); if(!est||!est.data||est.data<new Date()||est.o.a==='aceite') return '';
+    var nota=est.o.n?'<div class="mc-nota">'+esc(est.o.n)+'</div>':'';
+    if(!est.deJogador) return '<div class="mc-box"><span class="mc-t">Enviaste outra proposta · à espera do jogador</span><div class="mc-q">'+esc(FiqMarc.quando(est.o))+'</div>'+nota+'<a class="btn ghost small" href="#agenda" style="align-self:flex-start">Abrir agenda</a></div>';
+    return '<div class="mc-box"><span class="mc-t">'+(est.o.a==='contra'?'O jogador propõe outra data':'Pedido de marcação')+'</span><div class="mc-q">'+esc(FiqMarc.quando(est.o))+'</div>'+nota+
+      '<div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn ink small" type="button" data-ag-ok="'+esc(c.id)+'">Aceitar</button><button class="btn ghost small" type="button" data-ag-mud="'+esc(c.id)+'">Mudar hora</button><a class="btn ghost small" href="#agenda">Abrir agenda</a></div></div>';
+  }
+  function vAgenda(){
+    if(!AG_INI){ AG_INI=agSeg(new Date()); var p0=mcPend()[0]; if(p0){ var s0=agSeg(mcEstado(p0).data); if(s0-AG_INI<=21*864e5) AG_INI=s0; } }
+    var ag=new Date(), ds=[], evs=agEventos(), h0=8, h1=23;
+    for(var i=0;i<7;i++){ var x=new Date(AG_INI); x.setDate(x.getDate()+i); ds.push(x); }
+    var fim=new Date(ds[6]); fim.setDate(fim.getDate()+1);
+    var semana=evs.filter(function(e){ return e.dt>=AG_INI && e.dt<fim; });
+    semana.forEach(function(e){ h0=Math.min(h0,e.dt.getHours()); h1=Math.max(h1,e.dt.getHours()+1); });
+    var pend=mcPend();
+    var h='<div class="ag-top"><div><div class="eyebrow">'+(pend.length?pend.length+(pend.length===1?' proposta por responder':' propostas por responder'):'Sessões marcadas')+'</div><h1>Agenda</h1></div>'+
+      '<div class="ag-ctl"><button class="btn ghost small" type="button" data-ag-nav="-1" aria-label="Semana anterior">‹</button><span class="ag-mes">'+ds[0].getDate()+(ds[0].getMonth()!==ds[6].getMonth()?' '+MESES_C[ds[0].getMonth()]:'')+' – '+ds[6].getDate()+' '+MESES_C[ds[6].getMonth()]+' '+ds[6].getFullYear()+'</span><button class="btn ghost small" type="button" data-ag-nav="1" aria-label="Semana seguinte">›</button><button class="btn ghost small" type="button" data-ag-nav="0">Hoje</button></div></div>';
+    // painel lateral
+    var pn='<div class="ag-pn"><div class="card ag-box"><h2>Propostas por responder</h2>'+(pend.length?pend.map(function(v){ var e=mcEstado(v), c=cli(v.cli);
+        return '<div class="ag-pr"><small>'+esc(nomeDe(c))+(e.o.a==='contra'?' propõe outra data':' propõe')+'</small><div class="ag-q">'+esc(FiqMarc.quando(e.o))+'</div>'+(e.o.n?'<div class="ag-n">'+esc(e.o.n)+'</div>':'')+
+          '<div class="row" style="gap:6px"><button class="btn ink small" type="button" data-ag-ok="'+esc(c.id)+'">Aceitar</button><button class="btn ghost small" type="button" data-ag-mud="'+esc(c.id)+'">Mudar hora</button></div></div>';
+      }).join(''):'<div class="sub" style="margin:0">Nada por responder. Quando um jogador propuser uma data, aparece aqui.</div>')+'</div>'+
+      '<div class="card ag-box"><h2>Próximas sessões</h2>'+(evs.filter(function(e){ return e.t!=='prop'; }).map(function(e){
+        return '<a class="ag-it" href="#cliente-'+esc(e.c.id)+'"><span><b>'+esc(nomeDe(e.c))+'</b><span>'+esc(FiqMarc.quando({d:FiqMarc.iso(e.dt),h:FiqMarc.hm(e.dt)}))+'</span></span><em class="'+e.t+'">'+(e.t==='marc'?'✓ Marcada':'À espera do jogador')+'</em></a>';
+      }).join('')||'<div class="sub" style="margin:0">Ainda sem sessões marcadas.</div>')+'</div></div>';
+    // calendário
+    var g='<div class="ag-wk"><div class="ag-hd"></div>'+ds.map(function(x){ return '<div class="ag-hd'+(x.toDateString()===ag.toDateString()?' hj':'')+'">'+AG_DIAS[x.getDay()]+'<b>'+x.getDate()+'</b></div>'; }).join('');
+    for(var hr=h0;hr<h1;hr++){
+      g+='<div class="ag-hr">'+hr+'h</div>';
+      ds.forEach(function(x,di){
+        var passou=new Date(x.getFullYear(),x.getMonth(),x.getDate(),hr+1)<ag;
+        var cel=semana.filter(function(e){ return e.dt.toDateString()===x.toDateString() && e.dt.getHours()===hr; });
+        g+='<div class="ag-cel'+(passou?' passou':'')+'" data-ag-d="'+di+'" data-ag-h="'+hr+'">'+cel.map(function(e,k){
+          return '<button type="button" class="ag-ev '+e.t+'" draggable="true" data-ag-ev="'+esc(e.c.id)+'" data-ag-t="'+e.t+'" style="top:'+(2+e.dt.getMinutes()/60*46)+'px;'+(cel.length>1?'left:'+(3+k*50/cel.length)+'%;':'')+'"><b>'+esc(nomeDe(e.c))+'</b>'+agHM(e.dt)+' · '+({marc:'Marcada',prop:'Proposta',esp:'À espera'})[e.t]+'</button>';
+        }).join('')+'</div>';
+      });
+    }
+    g+='</div>';
+    var leg='<div class="ag-leg"><span><i class="marc"></i>Sessão marcada</span><span><i class="prop"></i>Proposta do jogador</span><span><i class="esp"></i>A tua proposta, à espera do jogador</span><span class="ag-dica">Toca numa hora vazia para marcar · arrasta uma sessão para mudar a hora</span></div>';
+    return h+'<div class="ag-grid"><section class="card ag-cal" aria-label="Semana"><div class="ag-sc">'+g+'</div>'+leg+'</section>'+pn+'</div>';
+  }
+  // janela por cima (marcar / mudar hora)
+  function agDlg(html, ok){
+    var ov=document.getElementById('ag-ov');
+    if(!ov){ ov=document.createElement('div'); ov.id='ag-ov'; ov.className='ag-ov'; ov.innerHTML='<form class="ag-dlg" id="ag-dlg"></form>'; document.body.appendChild(ov);
+      ov.addEventListener('click',function(e){ if(e.target===ov || e.target.closest('[data-ag-x]')) ov.hidden=true; });
+      document.addEventListener('keydown',function(e){ if(e.key==='Escape') ov.hidden=true; }); }
+    var f=document.getElementById('ag-dlg'); f.innerHTML=html; ov.hidden=false;
+    f.onsubmit=function(e){ e.preventDefault(); if(ok(f)!==false) ov.hidden=true; };
+    var i=f.querySelector('select,input'); if(i) i.focus();
+  }
+  function agMudar(cid, dt){
+    var c=cli(cid); if(!c) return; var est=mcEstado(convCli(cid)), ps=proxSessao(c);
+    var base=dt || (est&&est.o.a!=='aceite'&&est.data) || (ps?new Date(ps):null);
+    var antes=est && est.deJogador && est.o.a!=='aceite' ? 'Propôs '+FiqMarc.quando(est.o)+'. ' : (ps?'Marcada para '+FiqMarc.quando({d:FiqMarc.iso(new Date(ps)),h:FiqMarc.hm(new Date(ps))})+'. ':'');
+    agDlg('<h3>Mudar hora · '+esc(nomeDe(c))+'</h3><p class="sub" style="margin:0">'+esc(antes)+'Escolhe outro dia e hora: o jogador recebe um aviso e aceita ou propõe outra.</p>'+
+      FiqMarc.formHTML(base?{d:FiqMarc.iso(base),h:FiqMarc.hm(base)}:null,'Ex.: nesse dia não consigo, pode ser às 19h?')+
+      '<div class="row" style="gap:8px"><button class="btn ink small" style="flex:1">Enviar proposta</button><button class="btn ghost small" type="button" data-ag-x>Cancelar</button></div>', function(f){
+        var fo=FiqMarc.lerForm(f); if(!fo||fo.erro){ toast(fo?fo.erro:'Escolhe o dia e a hora.'); return false; }
+        mcEnviar(cid,'contra',fo); toast('Proposta enviada a '+nomeDe(c)+'. Recebe um aviso.'); render();
+      });
+  }
+  function agAceitar(cid){
+    var c=cli(cid), est=mcEstado(convCli(cid)); if(!c||!est||!est.data) return;
+    mcEnviar(cid,'aceite',{d:est.o.d,h:est.o.h}); guardarPS(c,est.data.toISOString());
+    toast('Sessão com '+nomeDe(c)+' marcada para '+FiqMarc.quando(est.o)+'. Recebe um aviso.'); render();
+  }
+  function agMarcar(dia, hr){
+    var lista=clientes.slice().sort(function(a,b){ return String(nomeDe(a)).localeCompare(String(nomeDe(b)),'pt'); });
+    if(!lista.length){ toast('Ainda não tens clientes.'); return; }
+    agDlg('<h3>Marcar sessão</h3><label class="ag-sel"><span>Jogador</span><select class="input" id="ag-cli">'+lista.map(function(c){ return '<option value="'+esc(c.id)+'">'+esc(nomeDe(c))+'</option>'; }).join('')+'</select></label>'+
+      FiqMarc.formHTML({d:FiqMarc.iso(dia),h:String(hr).padStart(2,'0')+':00'},'Ex.: traz o vídeo do último jogo')+
+      '<div class="row" style="gap:8px"><button class="btn ink small" style="flex:1">Marcar e avisar</button><button class="btn ghost small" type="button" data-ag-x>Cancelar</button></div>', function(f){
+        var fo=FiqMarc.lerForm(f); if(!fo||fo.erro){ toast(fo?fo.erro:'Escolhe o dia e a hora.'); return false; }
+        var c=cli(f.querySelector('#ag-cli').value); if(!c) return false;
+        guardarPS(c,FiqMarc.data(fo).toISOString()); mcEnviar(c.id,'aceite',fo);
+        toast('Sessão com '+nomeDe(c)+' marcada. Recebe um aviso.'); render();
+      });
+  }
+  V.addEventListener('click', function(e){
+    var t=e.target, b;
+    if((b=t.closest('[data-ag-nav]'))){ var n=+b.dataset.agNav; if(!n) AG_INI=agSeg(new Date()); else { AG_INI=new Date(AG_INI); AG_INI.setDate(AG_INI.getDate()+7*n); } render(); }
+    else if((b=t.closest('[data-ag-ok]'))) agAceitar(b.dataset.agOk);
+    else if((b=t.closest('[data-ag-mud]'))) agMudar(b.dataset.agMud);
+    else if((b=t.closest('[data-ag-ev]'))){
+      var cid=b.dataset.agEv, c=cli(cid), tp=b.dataset.agT; if(!c) return;
+      if(tp==='prop'){ var est=mcEstado(convCli(cid));
+        agDlg('<h3>'+esc(nomeDe(c))+' propõe</h3><p class="sub" style="margin:0">'+esc(FiqMarc.quando(est.o))+(est.o.n?' · '+esc(est.o.n):'')+'</p><div class="row" style="gap:8px"><button class="btn ink small" style="flex:1">Aceitar</button><button class="btn ghost small" type="button" data-ag-m2>Mudar hora</button></div>', function(){ agAceitar(cid); });
+        document.querySelector('#ag-dlg [data-ag-m2]').onclick=function(){ agMudar(cid); };
+      } else {
+        agDlg('<h3>'+esc(nomeDe(c))+'</h3><p class="sub" style="margin:0">'+(tp==='marc'?'Sessão marcada':'A tua proposta, à espera do jogador')+'</p><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn ink small" style="flex:1">Mudar hora</button><a class="btn ghost small" href="#cliente-'+esc(cid)+'" data-ag-x>Ver ficha</a><button class="btn ghost small" type="button" data-ag-x>Fechar</button></div>', function(){ setTimeout(function(){ agMudar(cid); },0); });
+      }
+    }
+    else if((b=t.closest('.ag-cel')) && !b.classList.contains('passou')){ var d0=new Date(AG_INI); d0.setDate(d0.getDate()+(+b.dataset.agD)); agMarcar(d0,+b.dataset.agH); }
+    else return;
+    e.stopPropagation();
+  }, true);
+  V.addEventListener('dragstart', function(e){ var b=e.target.closest && e.target.closest('.ag-ev'); if(!b) return; AG_DRAG=b.dataset.agEv; try{ e.dataTransfer.setData('text/plain',AG_DRAG); }catch(x){} });
+  V.addEventListener('dragover', function(e){ var c=e.target.closest && e.target.closest('.ag-cel'); if(!c||!AG_DRAG||c.classList.contains('passou')) return; e.preventDefault(); V.querySelectorAll('.ag-cel.alvo').forEach(function(x){ x.classList.remove('alvo'); }); c.classList.add('alvo'); });
+  V.addEventListener('drop', function(e){ var c=e.target.closest && e.target.closest('.ag-cel'); if(!c||!AG_DRAG) return; e.preventDefault(); var d0=new Date(AG_INI); d0.setDate(d0.getDate()+(+c.dataset.agD)); d0.setHours(+c.dataset.agH,0,0,0); var id=AG_DRAG; AG_DRAG=null; c.classList.remove('alvo'); agMudar(id,d0); });
+  V.addEventListener('dragend', function(){ AG_DRAG=null; V.querySelectorAll('.ag-cel.alvo').forEach(function(x){ x.classList.remove('alvo'); }); });
   function vConversa(i){
     var v=conversas[i], c=cli(v.cli); v.lida=true;
     var h='<div class="row"><a class="iconbtn" href="#duvidas" aria-label="Voltar às dúvidas">'+ICONE_VOLTAR+'</a><div style="min-width:0"><div class="eyebrow">'+esc(v.jogo)+'</div><div style="font-family:var(--display);font-weight:700;font-size:20px">'+esc(nomeDe(c))+'</div></div><a class="btn ghost small" href="#cliente-'+c.id+'" style="margin-left:auto">Ficha</a></div>'+
-      '<div style="display:flex;flex-direction:column;gap:10px" id="thread">'+v.msgs.map(function(m){var eq=window.FiqQuadro&&FiqQuadro.ehQuadro(m.t), em=window.FiqMarc&&FiqMarc.eh(m.t);return '<div class="msg '+(m.de==='eu'?'eu':'cli2')+(eq?' msg-q':'')+(em?' msg-mc':'')+'"><span class="sb">'+(em?'Marcação':esc(m.sb))+'</span>'+(eq?'<div data-fq="'+esc(m.t)+'"></div>':em?esc(FiqMarc.texto(m.t,m.de==='cli')):esc(m.t))+'<small>'+esc(m.q)+'</small></div>';}).join('')+'</div>'+mcBox(v,c)+
+      '<div style="display:flex;flex-direction:column;gap:10px" id="thread">'+v.msgs.map(function(m){var eq=window.FiqQuadro&&FiqQuadro.ehQuadro(m.t);return '<div class="msg '+(m.de==='eu'?'eu':'cli2')+(eq?' msg-q':'')+'"><span class="sb">'+esc(m.sb)+'</span>'+(eq?'<div data-fq="'+esc(m.t)+'"></div>':esc(m.t))+'<small>'+esc(m.q)+'</small></div>';}).join('')+'</div>'+
       '<form id="f-resp" style="display:flex;flex-direction:column;gap:10px;margin-top:auto;padding-top:10px;border-top:1px solid var(--line2)"><label class="l" for="resp">A tua resposta</label><textarea class="input" id="resp" rows="3" placeholder="Escreve a resposta. Lembra-te: sempre adaptado ao modelo da equipa."></textarea><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn ghost" type="button" id="abre-quadro">Responder com quadro tático</button><button class="btn ink" type="submit" style="flex:1">Enviar resposta</button></div></form>';
     return h;
   }
@@ -963,7 +1113,8 @@ details.an[open] > summary{border-bottom:1px solid var(--line)}
     if(h==='login') html=vLogin();
     else if(h==='clientes') html=vClientes();
     else if(h.indexOf('cliente-')===0 && cli(h.slice(8))){ html=vCliente(cli(h.slice(8))); tab='clientes'; }
-    else if(h==='duvidas') html=vDuvidas();
+    else if(h==='duvidas'){ if(!window.__agRedir && logado && clientes.length){ window.__agRedir=1; if(!porResponder().length && mcPend().length){ location.hash='agenda'; return; } } html=vDuvidas(); }
+    else if(h==='agenda') html=vAgenda();
     else if(h.indexOf('conversa-')===0 && conversas[+h.slice(9)]){ html=vConversa(+h.slice(9)); tab='duvidas'; }
     else if(h==='novo') html=vNovo();
     else if(h==='loja') html=vLoja();
@@ -977,6 +1128,7 @@ details.an[open] > summary{border-bottom:1px solid var(--line)}
     tabs.querySelectorAll('a').forEach(function(a){ if(a.dataset.t===tab) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); });
     var n=porResponder().length, b=document.getElementById('tab-badge'); b.textContent=n; b.hidden=!n;
     var nl=pedPorTratar().length, bl=document.getElementById('tab-badge-loja'); bl.textContent=nl; bl.hidden=!nl;
+    var na=mcPend().length, ba=document.getElementById('tab-badge-ag'); if(ba){ ba.textContent=na; ba.hidden=!na; }
     if(h==='painel' && !window.FIQ_CFG) agendarPush();
     if(h.indexOf('conversa-')===0){ var th=V; th.scrollTop=th.scrollHeight; }
     if(window.__fiqGravar) window.__fiqGravar();
@@ -1013,12 +1165,6 @@ details.an[open] > summary{border-bottom:1px solid var(--line)}
     if(t.id==='abre-quadro' && window.FiqQuadro){ var iq=+location.hash.slice(10), cq=cli(conversas[iq].cli);
       FiqQuadro.abrir({para: cq?nomeDe(cq):'', guardados: window.__fiqQuadros || {ler:function(){ try { return JSON.parse(localStorage.getItem('fiq-meus-quadros')||'[]'); } catch(e){ return []; } }, gravar:function(l){ try { localStorage.setItem('fiq-meus-quadros', JSON.stringify(l)); } catch(e){} }},
         enviar: function(txq){ var ag=new Date(), hq=String(ag.getHours()).padStart(2,'0')+'h'+String(ag.getMinutes()).padStart(2,'0'), od=lerDuv(), idq=conversas[iq].cli; (od[idq]=od[idq]||[]).push({de:'eu',sb:'Analista',t:txq,q:'Hoje, '+hq,ts:Date.now()}); gravaDuv(od); toast('Quadro enviado. O cliente recebe um aviso.'); render(); } });
-      return; }
-    if(t.dataset.mcg && window.FiqMarc){ var mg=t.dataset.mcg, mcid=t.dataset.mcc, mv=conversas.filter(function(x){ return String(x.cli)===mcid; })[0], mest=mv?mcEstado(mv):null, mcl=mv?cli(mv.cli):null;
-      if(mg==='cancelar'){ MC_CONTRA=null; render(); return; }
-      if(mg==='contra'){ MC_CONTRA=mcid; render(); var di=V.querySelector('.mc-form .mc-d'); if(di) di.focus(); return; }
-      if(mg==='aceitar' && mest && mcl){ mcEnviar(mv.cli,'aceite',{d:mest.o.d,h:mest.o.h}); guardarPS(mcl,mest.data.toISOString()); toast('Sessão marcada para '+FiqMarc.quando(mest.o)+'. O jogador recebe um aviso.'); render(); return; }
-      if(mg==='enviar' && mv){ var fo=FiqMarc.lerForm(t.closest('.mc-box')); if(!fo) return; if(fo.erro){ toast(fo.erro); return; } MC_CONTRA=null; mcEnviar(mv.cli,'contra',fo); toast('Contraproposta enviada. O jogador recebe um aviso.'); render(); return; }
       return; }
     if(t.dataset.pgcan){ PED_CONF=t.dataset.pgcan; render(); return; }
     if(t.dataset.pgnao){ PED_CONF=null; render(); return; }
@@ -1276,10 +1422,10 @@ details.an[open] > summary{border-bottom:1px solid var(--line)}
         (o[cid] || []).forEach(function(m){
           if (m.id || m._env || m.de !== 'eu') return;
           m._env = 1;
-          SB.from('mensagens').insert({cliente_id: cid, autor: 'analista', texto: m.t, sobre: 'Analista'}).select('id').single().then(function(r){
+          SB.from('mensagens').insert({cliente_id: cid, autor: 'analista', texto: m.t, sobre: (window.FiqMarc && FiqMarc.eh(m)) ? m.sb : 'Analista'}).select('id').single().then(function(r){
             if (r.error){ toast('A resposta não foi enviada. Confirma a rede e tenta outra vez.'); return; }
             m.id = r.data.id; REAL['fiq-demo-duvidas'] = JSON.stringify(o);
-            var cc = cli(cid), mo = window.FiqMarc ? FiqMarc.ler(m.t) : null;
+            var cc = cli(cid), mo = window.FiqMarc ? FiqMarc.ler(m) : null;
             if (cc && mo) window.__fiqAvisar(cc, mo.a === 'aceite' ? 'Sessão marcada ✓' : 'Nova proposta para a sessão', mo.a === 'aceite' ? FiqMarc.quando(mo) + '. Já tens a contagem no Início.' : 'A FieldIQ propõe ' + FiqMarc.quando(mo) + '. Toca para aceitar ou propor outra.', './#pack').catch(function(){});
             else if (cc) window.__fiqAvisar(cc, 'Resposta do analista', (window.FiqQuadro && FiqQuadro.ehQuadro(m.t)) ? 'Enviei-te um lance no quadro tático. Toca para ver.' : String(m.t).slice(0, 110), './#duvidas').catch(function(){});
           });

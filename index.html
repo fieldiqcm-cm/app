@@ -2216,13 +2216,12 @@ nav.tabs a{position:relative}
   function gravaDuvC(o){ try { localStorage.setItem('fiq-demo-duvidas', JSON.stringify(o)); } catch(e){} }
   function desenhaDuv(){
     var th = document.getElementById('thread'); th.querySelectorAll('.msg.extra').forEach(function(x){ x.remove(); });
-    (lerDuvC()[idDuv()] || []).forEach(function(x, i, l){
+    (lerDuvC()[idDuv()] || []).filter(function(x){ return !(window.FiqMarc && FiqMarc.eh(x)); }).forEach(function(x, i, l){
       var m = document.createElement('div'); m.className = 'msg extra ' + (x.de === 'cli' ? 'eu' : 'ele');
       m.innerHTML = '<span class="sobre"></span><span class="tx"></span><small></small>';
       m.querySelector('.sobre').textContent = x.de === 'cli' ? (x.sb || 'Geral') : 'Analista';
       var qm = window.FiqQuadro && FiqQuadro.ehQuadro(x.t) ? FiqQuadro.mensagem(x.t) : null;
-      if (window.FiqMarc && FiqMarc.eh(x.t)){ m.classList.add('msg-mc'); m.querySelector('.sobre').textContent = 'Marcação'; m.querySelector('.tx').textContent = FiqMarc.texto(x.t, x.de === 'cli'); }
-      else if (qm){ m.classList.add('msg-q'); m.querySelector('.tx').appendChild(qm.el); } else m.querySelector('.tx').textContent = (window.FiqQuadro && FiqQuadro.ehQuadro(x.t)) ? 'Lance no quadro tático' : x.t;
+      if (qm){ m.classList.add('msg-q'); m.querySelector('.tx').appendChild(qm.el); } else m.querySelector('.tx').textContent = (window.FiqQuadro && FiqQuadro.ehQuadro(x.t)) ? 'Lance no quadro tático' : x.t;
       var resp = x.de === 'cli' && l.slice(i + 1).some(function(y){ return y.de !== 'cli'; });
       m.querySelector('small').textContent = (x.q || '') + (x.de === 'cli' ? (resp ? ' · Respondida' : ' · Enviada') : '');
       th.appendChild(m);
@@ -2230,7 +2229,7 @@ nav.tabs a{position:relative}
   }
   function contaDuv(){
     var l = lerDuvC()[idDuv()] || [], visto = 0; try { visto = +localStorage.getItem('fiq-duv-visto:' + idDuv()) || 0; } catch(e){}
-    var n = l.filter(function(x){ return x.de !== 'cli' && (x.ts || 0) > visto; }).length, el = document.getElementById('nav-duv-n');
+    var n = l.filter(function(x){ return x.de !== 'cli' && (x.ts || 0) > visto && !(window.FiqMarc && FiqMarc.eh(x)); }).length, el = document.getElementById('nav-duv-n');
     if (location.hash === '#duvidas' && n){ try { localStorage.setItem('fiq-duv-visto:' + idDuv(), String(Date.now())); } catch(e){} n = 0; }
     el.hidden = !n; el.textContent = n;
     var fb = document.getElementById('duv-badge'); if (fb){ fb.hidden = !n; fb.textContent = n; }
@@ -2239,7 +2238,7 @@ nav.tabs a{position:relative}
   window.addEventListener('hashchange', function(){ if (location.hash === '#duvidas'){ desenhaDuv(); var sc = document.querySelector('#s-duvidas .scroll'); setTimeout(function(){ sc.scrollTop = sc.scrollHeight; }, 50); } });
   window.addEventListener('storage', function(e){
     if (e.key !== 'fiq-demo-duvidas') return; desenhaDuv();
-    var l = lerDuvC()[idDuv()] || [], u = l[l.length - 1]; if (u && u.de !== 'cli') toast('O analista respondeu à tua dúvida.');
+    var l = lerDuvC()[idDuv()] || [], u = l[l.length - 1]; if (u && u.de !== 'cli' && !(window.FiqMarc && FiqMarc.eh(u))) toast('O analista respondeu à tua dúvida.');
   });
   desenhaDuv();
 
@@ -2248,7 +2247,8 @@ nav.tabs a{position:relative}
   function mcEnviar(a, o){
     if (soLeitura()) return;
     var od = lerDuvC(), k = idDuv(), ag = new Date();
-    (od[k] = od[k] || []).push({de: 'cli', sb: 'Marcação', t: FiqMarc.criar(a, o.d, o.h, o.n), q: 'Hoje, ' + String(ag.getHours()).padStart(2,'0') + 'h' + String(ag.getMinutes()).padStart(2,'0'), ts: Date.now()});
+    var mm = FiqMarc.criar(a, o.d, o.h, o.n);
+    (od[k] = od[k] || []).push({de: 'cli', sb: mm.sb, t: mm.t, q: 'Hoje, ' + String(ag.getHours()).padStart(2,'0') + 'h' + String(ag.getMinutes()).padStart(2,'0'), ts: Date.now()});
     gravaDuvC(od); mcModo = ''; renderMarc(); desenhaDuv();
   }
   function renderMarc(){
@@ -2259,7 +2259,7 @@ nav.tabs a{position:relative}
     if (mcModo){
       var pre = est && est.o && !passou ? est.o : null;
       h = cab() + '<p class="mc-s">' + (mcModo === 'contra' ? 'Propõe outro dia e hora. A FieldIQ recebe um aviso e responde.' : 'Escolhe o dia e a hora que te dão jeito. A FieldIQ recebe um aviso e confirma ou propõe outra hora.') + '</p>' +
-        FiqMarc.formHTML('cli', mcModo === 'contra' ? null : pre) +
+        FiqMarc.formHTML(mcModo === 'contra' ? null : pre) +
         '<div class="mc-bts"><button class="btn gold" type="button" data-mc="enviar">Enviar pedido</button><button class="btn ghost" type="button" data-mc="cancelar">Cancelar</button></div>';
     } else if (!est || passou){
       h = cab() + '<div class="mc-q">Ainda sem data marcada</div><p class="mc-s">Pede o dia e a hora da próxima sessão. Recebes a resposta aqui e num aviso.</p>' +
