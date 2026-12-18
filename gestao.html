@@ -1060,6 +1060,14 @@ details.an[open] > summary{border-bottom:1px solid var(--line)}
     },function(){ toast('Enviada. O aviso no telemóvel falhou (confirma a rede); o jogador vê na app quando a abrir.'); });
     return true;
   }
+  // qualquer outra movimentação do analista também chega ao telemóvel do jogador (no máximo 1 aviso igual a cada 10 min)
+  var AV_ULT={};
+  function avisarMov(c,tit,txt,url,chave){
+    if(!window.__fiqAvisar||!c) return;
+    var k=c.id+'|'+(chave||tit), ag=Date.now(); if(AV_ULT[k] && ag-AV_ULT[k]<6e5) return; AV_ULT[k]=ag;
+    setTimeout(function(){ window.__fiqAvisar(c,tit,txt,url).catch(function(){}); }, 1500);
+  }
+  var EST_AV={'Recebido':['Recebemos o teu jogo','Vamos começar a tua análise.'],'Em análise':['Estamos a analisar o teu jogo','Avisamos-te quando estiver pronta.'],'Pronto':['A tua análise está pronta para a sessão','Vemos tudo juntos na sessão.'],'Sessão marcada':['Sessão da análise marcada','Vê o dia e a hora no Plano.']};
   // documento ou vídeo novo numa sessão já enviada: avisa logo
   function avisarDoc(c,an,que){
     if(!window.__fiqAvisar || !(an.avisado || an.estado==='Concluída')) return false;
@@ -1221,14 +1229,14 @@ details.an[open] > summary{border-bottom:1px solid var(--line)}
     if(a==='ver-como'){ if(!/^[0-9a-f-]{36}$/i.test(String(c.id))){ toast('No exemplo não dá: abre a gestão real.'); return; } location.href='./?ver='+encodeURIComponent(c.id)+'#inicio'; }
     if(a==='copiar-convite'){ var cc=cli(location.hash.slice(9)); var tx=textoConvite(cc); var ok=function(){ toast('Mensagem copiada'); }; try{ navigator.clipboard.writeText(tx).then(ok,function(){ selTexto(); }); }catch(x){ selTexto(); } return; }
     if(a==='guardar-ps' && c){ var pv=document.getElementById('ps-dt').value; if(!pv){ toast('Escolhe a data e a hora.'); return; } var piso=new Date(pv).toISOString(), mudouPS=piso!==proxSessao(c); guardarPS(c,piso); if(mudouPS && window.FiqMarc && new Date(pv)>new Date()) mcEnviar(c.id,'aceite',{d:pv.slice(0,10),h:pv.slice(11,16)}); toast(mudouPS?'Próxima sessão marcada. O jogador recebe um aviso e vê a contagem.':'Próxima sessão guardada.'); render(); return; }
-    if(a==='limpar-ps' && c){ guardarPS(c,''); toast('Próxima sessão por marcar.'); render(); return; }
+    if(a==='limpar-ps' && c){ guardarPS(c,''); toast('Próxima sessão por marcar. O jogador recebe um aviso.'); render(); avisarMov(c,'Sessão desmarcada','A próxima sessão ficou por marcar. Escolhe nova data no Plano.','./#pack','ps-'+Date.now()); return; }
     if(a==='guardar-atr' && c){ var vs=[]; for(var ak=0;ak<8;ak++){ var ev=document.getElementById('atr-'+ak); vs.push(ev?ev.value.trim():''); }
       if(vs.some(function(x){return !x;})){ toast('Preenche os 8 pontos.'); return; }
       var antes=atrLista(c), mud=vs.filter(function(x,k){ return x!==antes[k]; }).length;
       var sA=c.analises[Math.min(c._atrSel||0,c.analises.length-1)], notasN=[], errN=false;
       if(sA){ for(var vk=0;vk<8;vk++){ var iv=document.getElementById('atv-'+vk), tv=iv?iv.value.trim():''; if(tv==='') continue; tv=Math.round(+tv); if(!(tv>=0&&tv<=100)){ errN=true; break; } notasN.push([vs[vk],tv]); } }
       if(errN){ toast('As notas vão de 0 a 100.'); return; }
-      c.atr={of:vs.slice(0,4),df:vs.slice(4)}; guardarAtr(c);
+      c.atr={of:vs.slice(0,4),df:vs.slice(4)}; guardarAtr(c); avisarMov(c,'A tua carta foi atualizada','Vê os teus pontos e notas no Início.','./#inicio','atr');
       if(sA){ sA.notas=notasN; guardarDemo(c,sA); }
       toast(mud?'Pontos e notas guardados. Nos pontos novos, a evolução começa a contar a partir daqui.':'Pontos e notas guardados. O jogador já vê na carta.'); render(); return; }
     if(a==='repor-atr' && c){ c.atr=null; guardarAtr(c); toast('Voltaram os pontos da posição ('+posDe(c)+').'); render(); return; }
@@ -1237,7 +1245,7 @@ details.an[open] > summary{border-bottom:1px solid var(--line)}
     if(a==='avisos-teste' && window.__fiqTesteAvisosG){ window.__fiqTesteAvisosG(); return; }
     if(a==='reenviar'){ if(window.FIQ_CFG){ location.hash='convite-'+c.id; return; } toast('Email de ativação reenviado para '+c.email); }
     if(a==='suspender') toast('Esboço: aqui suspendes o acesso (pede confirmação).');
-    if(a==='guardar-stats'){ document.querySelectorAll('[data-stat]').forEach(function(i){ c.stats[i.dataset.stat]=i.value; }); if(window.__fiqGravar) window.__fiqGravar(); toast('Estatísticas guardadas. O cliente já as vê.'); }
+    if(a==='guardar-stats'){ document.querySelectorAll('[data-stat]').forEach(function(i){ c.stats[i.dataset.stat]=i.value; }); if(window.__fiqGravar) window.__fiqGravar(); avisarMov(c,'Estatísticas do último jogo','Já podes ver as tuas estatísticas na app.','./#inicio','stats'); toast('Estatísticas guardadas. O cliente já as vê.'); }
     if(a==='precos-guardar'||a==='precos-limpar'){
       var np={}; if(a==='precos-guardar') V.querySelectorAll('[data-pz]').forEach(function(inp){ var k=inp.dataset.pz, ix=+inp.dataset.pzi, val=String(inp.value).replace(',','.').trim(); if(!np[k]) np[k]=[null,null]; np[k][ix]=val===''?null:Math.max(0,+val); });
       Object.keys(np).forEach(function(k){ if(np[k][0]==null&&np[k][1]==null) delete np[k]; });
@@ -1269,7 +1277,7 @@ details.an[open] > summary{border-bottom:1px solid var(--line)}
         .then(function(){ delete UPV[va.id]; vdRefresca(c,va); if(!avisarDoc(c,va,'vídeo')) toast('Vídeo carregado. Carrega em "Guardar e avisar o cliente" para o enviar.'); })
         .catch(function(err){ delete UPV[va.id]; vdRefresca(c,va); toast(err&&/espaço grátis cheio/.test(err.message)?'Espaço grátis dos vídeos cheio (10 GB). Tira vídeos antigos antes de carregar mais.':'O vídeo não carregou'+(err&&err.message?' ('+err.message+')':'')+'. Tenta outra vez.'); });
       return; }
-    if(t.dataset.estado!==undefined && c){ var ea=anEcra(c,t.dataset.estado); ea.estado=t.value; if(window.__fiqGravar) window.__fiqGravar(); if(!avisarPronta(c,ea)) toast('Estado: '+t.value+'.'); }
+    if(t.dataset.estado!==undefined && c){ var ea=anEcra(c,t.dataset.estado); ea.estado=t.value; if(window.__fiqGravar) window.__fiqGravar(); if(!avisarPronta(c,ea)){ toast('Estado: '+t.value+'. O jogador recebe um aviso.'); var ev2=EST_AV[t.value]; if(ev2) avisarMov(c,ev2[0],(ea.gratis?'Sessão gratuita':(ea.jogo||ea.nome||'A tua análise'))+' · '+ev2[1],t.value==='Sessão marcada'?'./#pack':'./#analises','est-'+ea.id+'-'+t.value); } }
 
     if(t.id==='n-menor'){ document.getElementById('n-email-l').textContent=t.checked?'Email do encarregado de educação':'Email do jogador'; }
   });
@@ -1283,11 +1291,11 @@ details.an[open] > summary{border-bottom:1px solid var(--line)}
     e.preventDefault(); var f=e.target, c=clienteAtual();
     if(f.id==='g-login' && window.__fiqGLogin){ window.__fiqGLogin(document.getElementById('g-email').value, document.getElementById('g-pass').value); return; }
     if(f.id==='g-login'){ logado=true; try{ sessionStorage.setItem('fiq-gestao','1'); }catch(x){} location.hash='painel'; render(); return; }
-    if(f.id==='f-pag' && c){ var v=+document.getElementById('pag-v').value; if(v>0){ c.pagamentos.push({d:hoje,v:v,m:document.getElementById('pag-m').value}); toast('Pagamento de '+v+' € registado.'); render(); } return; }
+    if(f.id==='f-pag' && c){ var v=+document.getElementById('pag-v').value; if(v>0){ var pm=document.getElementById('pag-m').value; c.pagamentos.push({d:hoje,v:v,m:pm}); toast('Pagamento de '+v+' € registado. O jogador recebe um aviso.'); render(); avisarMov(c,'Pagamento confirmado ✓','Recebemos '+v+' €'+(pm?' por '+pm:'')+'. Obrigado!','./#pack','pag-'+Date.now()); } return; }
     if(f.dataset.comp && c){ var tt=document.getElementById('comp-n').value.trim(), yl=document.getElementById('comp-yt').value.trim();
       if(!ytId(yl)){ toast('Cola um link do YouTube válido.'); return; }
-      c.comp.unshift({n:tt||'Vídeo complementar',d:hoje,yt:yl}); toast('Vídeo adicionado. O cliente recebe um aviso.'); render(); return; }
-    if(f.dataset.add && c){ var inp=f.querySelector('input'), tx=inp.value.trim(); if(tx){ c[f.dataset.add].push(tx); toast('Ponto adicionado ao plano da semana.'); render(); } return; }
+      c.comp.unshift({n:tt||'Vídeo complementar',d:hoje,yt:yl}); toast('Vídeo adicionado. O cliente recebe um aviso.'); render(); avisarMov(c,'Novo vídeo para ti',(tt||'Vídeo complementar')+'. Toca para ver.','./#inicio','comp-'+Date.now()); return; }
+    if(f.dataset.add && c){ var inp=f.querySelector('input'), tx=inp.value.trim(); if(tx){ c[f.dataset.add].push(tx); toast('Ponto adicionado ao plano da semana. O jogador recebe um aviso.'); render(); avisarMov(c,'O teu plano da semana foi atualizado',(f.dataset.add==='manter'?'A manter: ':'A melhorar: ')+tx,'./#inicio','semana'); } return; }
     if(f.id==='f-resp'){ var i=+location.hash.slice(10), tx2=document.getElementById('resp').value.trim(); if(!tx2) return;
       var agora=new Date(), hh=String(agora.getHours()).padStart(2,'0')+'h'+String(agora.getMinutes()).padStart(2,'0');
       var od=lerDuv(), idc=conversas[i].cli; (od[idc]=od[idc]||[]).push({de:'eu',sb:'Analista',t:tx2,q:'Hoje, '+hh,ts:Date.now()}); gravaDuv(od); toast('Resposta enviada. O cliente recebe um aviso.'); render(); return; }
