@@ -1,8 +1,8 @@
 /* FieldIQ — service worker
-   Sempre que mudares ficheiros da app, aumenta a VERSAO (ex.: 'fieldiq-v88').
+   Sempre que mudares ficheiros da app, aumenta a VERSAO (ex.: 'fieldiq-v89').
    Estratégia: tenta sempre a rede primeiro (as alterações aparecem logo);
    sem rede, usa a cópia guardada (a app abre na mesma). */
-const VERSAO = 'fieldiq-v88';
+const VERSAO = 'fieldiq-v89';
 const BASE = [
   './',
   './index.html',
@@ -13,6 +13,7 @@ const BASE = [
   './assets/icons/icon-256.png',
   './assets/icons/apple-touch-icon.png',
   './assets/icons/emblema-96.png',
+  './assets/quadro.js',
   './assets/fonts/mulish-latin-400-normal.woff2',
   './assets/fonts/mulish-latin-600-normal.woff2',
   './assets/fonts/mulish-latin-800-normal.woff2',

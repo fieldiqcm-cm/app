@@ -91,6 +91,7 @@ h2{margin:0;font-size:12px;font-weight:800;letter-spacing:1.6px;color:var(--dim)
 .pz-in{position:relative;display:block}.pz-in input{width:100%;height:42px;border-radius:10px;border:1.5px solid var(--line2);background:var(--card);color:var(--fg);font:800 15px var(--body,inherit);padding:0 26px 0 10px;text-align:right}
 .pz-in input::placeholder{color:var(--dim);opacity:.6;font-weight:600}.pz-in input:focus{outline:2px solid var(--gold);outline-offset:1px}
 .pz-in i{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-style:normal;color:var(--dim);font-size:13px}
+.msg.msg-q{max-width:min(100%,380px)}
 .ped-g{display:flex;flex-direction:column;gap:10px}
 .ped-g .pg-top{display:flex;gap:12px;align-items:flex-start}
 .ped-g .pg-ic{width:36px;height:36px;border-radius:10px;background:var(--gold);color:#111;display:grid;place-items:center;flex-shrink:0;font-size:14px}
@@ -337,6 +338,7 @@ details.an[open] > summary{border-bottom:1px solid var(--line)}
 @keyframes abPasse{0%{transform:translate(3%,3.5%)}55%{transform:translate(1%,-6%) scale(1.18)}100%{transform:none}}
 @keyframes abTrava{0%{opacity:0;width:44%}25%{opacity:1;width:24%}50%{opacity:1;width:12%}68%{opacity:1;width:12%}100%{opacity:0;width:86%}}
 </style>
+<script src="assets/quadro.js"></script>
 </head>
 <body>
 <div class="stage">
@@ -743,15 +745,15 @@ details.an[open] > summary{border-bottom:1px solid var(--line)}
     var h='<div><div class="eyebrow">'+porResponder().length+' por responder</div><h1>Dúvidas</h1></div><div class="lista">';
     conversas.slice().sort(function(a,b){ return (b.msgs[b.msgs.length-1].de==='cli')-(a.msgs[a.msgs.length-1].de==='cli'); }).forEach(function(v){
       var c=cli(v.cli), u=v.msgs[v.msgs.length-1], aberta=u.de==='cli';
-      h+='<a class="card cli" href="#conversa-'+conversas.indexOf(v)+'">'+(aberta?'<span class="dot"></span>':'')+avHtml(c,'')+'<span style="flex:1;min-width:0"><span class="nm">'+esc(nomeDe(c))+' · '+esc(v.jogo)+'</span><span class="ds" style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+(u.de==='eu'?'Tu: ':'')+esc(u.t)+'</span></span><span class="pill '+(aberta?'p-bad':'p-ok')+'">'+(aberta?'Responder':'Respondida')+'</span></a>';
+      h+='<a class="card cli" href="#conversa-'+conversas.indexOf(v)+'">'+(aberta?'<span class="dot"></span>':'')+avHtml(c,'')+'<span style="flex:1;min-width:0"><span class="nm">'+esc(nomeDe(c))+' · '+esc(v.jogo)+'</span><span class="ds" style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+(u.de==='eu'?'Tu: ':'')+esc(window.FiqQuadro?FiqQuadro.resumo(u.t):u.t)+'</span></span><span class="pill '+(aberta?'p-bad':'p-ok')+'">'+(aberta?'Responder':'Respondida')+'</span></a>';
     });
     return h+'</div>';
   }
   function vConversa(i){
     var v=conversas[i], c=cli(v.cli); v.lida=true;
     var h='<div class="row"><a class="iconbtn" href="#duvidas" aria-label="Voltar às dúvidas">'+ICONE_VOLTAR+'</a><div style="min-width:0"><div class="eyebrow">'+esc(v.jogo)+'</div><div style="font-family:var(--display);font-weight:700;font-size:20px">'+esc(nomeDe(c))+'</div></div><a class="btn ghost small" href="#cliente-'+c.id+'" style="margin-left:auto">Ficha</a></div>'+
-      '<div style="display:flex;flex-direction:column;gap:10px" id="thread">'+v.msgs.map(function(m){return '<div class="msg '+(m.de==='eu'?'eu':'cli2')+'"><span class="sb">'+esc(m.sb)+'</span>'+esc(m.t)+'<small>'+esc(m.q)+'</small></div>';}).join('')+'</div>'+
-      '<form id="f-resp" style="display:flex;flex-direction:column;gap:10px;margin-top:auto;padding-top:10px;border-top:1px solid var(--line2)"><label class="l" for="resp">A tua resposta</label><textarea class="input" id="resp" rows="3" placeholder="Escreve a resposta. Lembra-te: sempre adaptado ao modelo da equipa."></textarea><button class="btn ink" type="submit">Enviar resposta</button></form>';
+      '<div style="display:flex;flex-direction:column;gap:10px" id="thread">'+v.msgs.map(function(m){var eq=window.FiqQuadro&&FiqQuadro.ehQuadro(m.t);return '<div class="msg '+(m.de==='eu'?'eu':'cli2')+(eq?' msg-q':'')+'"><span class="sb">'+esc(m.sb)+'</span>'+(eq?'<div data-fq="'+esc(m.t)+'"></div>':esc(m.t))+'<small>'+esc(m.q)+'</small></div>';}).join('')+'</div>'+
+      '<form id="f-resp" style="display:flex;flex-direction:column;gap:10px;margin-top:auto;padding-top:10px;border-top:1px solid var(--line2)"><label class="l" for="resp">A tua resposta</label><textarea class="input" id="resp" rows="3" placeholder="Escreve a resposta. Lembra-te: sempre adaptado ao modelo da equipa."></textarea><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn ghost" type="button" id="abre-quadro">Responder com quadro tático</button><button class="btn ink" type="submit" style="flex:1">Enviar resposta</button></div></form>';
     return h;
   }
   function vNovo(){
@@ -910,7 +912,7 @@ details.an[open] > summary{border-bottom:1px solid var(--line)}
     else if(h.indexOf('convite-')===0 && cli(h.slice(8))){ html=vConvite(cli(h.slice(8))); tab='clientes'; }
     else { html=vPainel(); tab='painel'; h='painel'; }
     var mesma=(h===vistaAnterior), sc=V.scrollTop;
-    V.innerHTML=html; V.scrollTop=mesma?sc:0;
+    V.innerHTML=html; V.scrollTop=mesma?sc:0; if(window.FiqQuadro) FiqQuadro.montar(V);
     if(!mesma){ V.style.animation='none'; void V.offsetWidth; V.style.animation=''; }
     vistaAnterior=h;
     var tabs=document.getElementById('tabs'); tabs.hidden=(h==='login');
@@ -950,6 +952,10 @@ details.an[open] > summary{border-bottom:1px solid var(--line)}
   V.addEventListener('click', function(e){
     var t=e.target.closest('button'); if(!t) return;
     if(t.dataset.pg){ mudaPedido(t.dataset.pg,t.dataset.pgf); return; }
+    if(t.id==='abre-quadro' && window.FiqQuadro){ var iq=+location.hash.slice(10), cq=cli(conversas[iq].cli);
+      FiqQuadro.abrir({para: cq?nomeDe(cq):'', guardados: window.__fiqQuadros || {ler:function(){ try { return JSON.parse(localStorage.getItem('fiq-meus-quadros')||'[]'); } catch(e){ return []; } }, gravar:function(l){ try { localStorage.setItem('fiq-meus-quadros', JSON.stringify(l)); } catch(e){} }},
+        enviar: function(txq){ var ag=new Date(), hq=String(ag.getHours()).padStart(2,'0')+'h'+String(ag.getMinutes()).padStart(2,'0'), od=lerDuv(), idq=conversas[iq].cli; (od[idq]=od[idq]||[]).push({de:'eu',sb:'Analista',t:txq,q:'Hoje, '+hq,ts:Date.now()}); gravaDuv(od); toast('Quadro enviado. O cliente recebe um aviso.'); render(); } });
+      return; }
     if(t.dataset.pgcan){ PED_CONF=t.dataset.pgcan; render(); return; }
     if(t.dataset.pgnao){ PED_CONF=null; render(); return; }
     if(t.dataset.pgsim){ mudaPedido(t.dataset.pgsim,'can'); return; }
@@ -1122,6 +1128,10 @@ details.an[open] > summary{border-bottom:1px solid var(--line)}
     function carregarPedidos(){
       return SB.from('pedidos').select('*').order('criado_em', {ascending: false}).then(function(r){ if (!r.error && window.__fiqPedSet) window.__fiqPedSet(r.data || []); });
     }
+    window.__fiqQuadros = {
+      ler: function(){ return SB.from('config_publica').select('v').eq('k', 'meus_quadros').maybeSingle().then(function(r){ return (r.data && Array.isArray(r.data.v)) ? r.data.v : []; }); },
+      gravar: function(l){ return SB.from('config_publica').upsert({k: 'meus_quadros', v: l}).then(function(r){ if (r.error) throw r.error; }); }
+    };
     window.__fiqPrecos = function(c, p){ return SB.from('clientes').update({precos: p}).eq('id', c.id).then(function(r){ if (r.error) throw r.error; }); };
     window.__fiqPedidoEstado = function(p, f, txt){
       return SB.from('pedidos').update({estado: f, atualizado_em: new Date().toISOString()}).eq('id', p.id).then(function(r){
@@ -1205,7 +1215,7 @@ details.an[open] > summary{border-bottom:1px solid var(--line)}
           SB.from('mensagens').insert({cliente_id: cid, autor: 'analista', texto: m.t, sobre: 'Analista'}).select('id').single().then(function(r){
             if (r.error){ toast('A resposta não foi enviada. Confirma a rede e tenta outra vez.'); return; }
             m.id = r.data.id; REAL['fiq-demo-duvidas'] = JSON.stringify(o);
-            var cc = cli(cid); if (cc) window.__fiqAvisar(cc, 'Resposta do analista', String(m.t).slice(0, 110), './#duvidas').catch(function(){});
+            var cc = cli(cid); if (cc) window.__fiqAvisar(cc, 'Resposta do analista', (window.FiqQuadro && FiqQuadro.ehQuadro(m.t)) ? 'Enviei-te um lance no quadro tático. Toca para ver.' : String(m.t).slice(0, 110), './#duvidas').catch(function(){});
           });
         });
       });

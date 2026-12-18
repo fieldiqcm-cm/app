@@ -122,6 +122,9 @@ body.ver-como .vc-faixa{display:flex;position:fixed;left:50%;bottom:calc(14px + 
 .vc-faixa span{overflow:hidden;text-overflow:ellipsis}
 .vc-faixa a{background:#1B1815;color:#F2E6C8;text-decoration:none;border-radius:99px;padding:6px 12px;font-size:12px}
 
+.msg.msg-q{max-width:min(100%,360px)}
+.msg.msg-q .tx{display:block;margin-top:6px}
+
 /* nav */
 nav.tabs{flex-shrink:0;border-top:1px solid var(--line0);background:var(--nav);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
   padding-bottom:max(8px, env(safe-area-inset-bottom,0px));padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
@@ -872,6 +875,7 @@ nav.tabs a{position:relative}
 @keyframes abPasse{0%{transform:translate(3%,3.5%)}55%{transform:translate(1%,-6%) scale(1.18)}100%{transform:none}}
 @keyframes abTrava{0%{opacity:0;width:44%}25%{opacity:1;width:24%}50%{opacity:1;width:12%}68%{opacity:1;width:12%}100%{opacity:0;width:86%}}
 </style>
+<script src="assets/quadro.js"></script>
 </head>
 <body>
 <div class="vc-faixa" role="status"><span>A ver como <b id="vc-nome">o cliente</b> · só para ver</span><a href="gestao.html#painel">Voltar à gestão</a></div>
@@ -2202,7 +2206,8 @@ nav.tabs a{position:relative}
       var m = document.createElement('div'); m.className = 'msg extra ' + (x.de === 'cli' ? 'eu' : 'ele');
       m.innerHTML = '<span class="sobre"></span><span class="tx"></span><small></small>';
       m.querySelector('.sobre').textContent = x.de === 'cli' ? (x.sb || 'Geral') : 'Analista';
-      m.querySelector('.tx').textContent = x.t;
+      var qm = window.FiqQuadro && FiqQuadro.ehQuadro(x.t) ? FiqQuadro.mensagem(x.t) : null;
+      if (qm){ m.classList.add('msg-q'); m.querySelector('.tx').appendChild(qm.el); } else m.querySelector('.tx').textContent = (window.FiqQuadro && FiqQuadro.ehQuadro(x.t)) ? 'Lance no quadro tático' : x.t;
       var resp = x.de === 'cli' && l.slice(i + 1).some(function(y){ return y.de !== 'cli'; });
       m.querySelector('small').textContent = (x.q || '') + (x.de === 'cli' ? (resp ? ' · Respondida' : ' · Enviada') : '');
       th.appendChild(m);
