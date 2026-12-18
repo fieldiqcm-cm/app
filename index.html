@@ -2249,7 +2249,7 @@ nav.tabs a{position:relative}
     var od = lerDuvC(), k = idDuv(), ag = new Date();
     var mm = FiqMarc.criar(a, o.d, o.h, o.n);
     (od[k] = od[k] || []).push({de: 'cli', sb: mm.sb, t: mm.t, q: 'Hoje, ' + String(ag.getHours()).padStart(2,'0') + 'h' + String(ag.getMinutes()).padStart(2,'0'), ts: Date.now()});
-    gravaDuvC(od); mcModo = ''; renderMarc(); desenhaDuv();
+    gravaDuvC(od); mcModo = ''; renderMarc(); desenhaDuv(); try { renderFoco(); } catch(e){}
   }
   function renderMarc(){
     var el = document.getElementById('mc-card'); if (!el || !window.FiqMarc) return;
@@ -2292,7 +2292,7 @@ nav.tabs a{position:relative}
   window.addEventListener('hashchange', function(){ if (location.hash === '#pack'){ mcModo = ''; renderMarc(); } });
   window.addEventListener('storage', function(e){
     if (e.key !== 'fiq-demo-duvidas') return;
-    var est = FiqMarc.estado(lerDuvC()[idDuv()] || []); if (!mcModo) renderMarc();
+    var est = FiqMarc.estado(lerDuvC()[idDuv()] || []); if (!mcModo) renderMarc(); try { renderFoco(); } catch(x){}
     if (est && !est.deJogador && est.ts > Date.now() - 60000){ toast(est.o.a === 'aceite' ? 'A FieldIQ confirmou a tua sessão.' : 'A FieldIQ propôs outra hora para a sessão.'); renderFoco && renderFoco(); }
   });
   renderMarc();
@@ -2811,7 +2811,11 @@ nav.tabs a{position:relative}
     var d = lerSessao(), q = document.getElementById('foco-quando'), cont = document.getElementById('foco-cont');
     var psd = document.getElementById('ps-dia'), pss = document.getElementById('ps-sub');
     if (!d || d < new Date()){
-      cont.style.display = 'none'; q.textContent = 'Por marcar. O analista marca a data e aparece aqui a contagem.';
+      cont.style.display = 'none';
+      var mq = null; try { mq = FiqMarc.estado(lerDuvC()[idDuv()] || []); if (mq && (!mq.data || mq.data < new Date() || mq.o.a === 'aceite')) mq = null; } catch(e){}
+      if (mq && mq.deJogador) q.innerHTML = 'Pediste ' + escH(FiqMarc.quando(mq.o)) + '. À espera da resposta da FieldIQ. <a href="#pack" style="font-weight:800">Ver ›</a>';
+      else if (mq) q.innerHTML = 'A FieldIQ propõe ' + escH(FiqMarc.quando(mq.o)) + '. <a href="#pack" style="font-weight:800">Aceitar ou propor outra ›</a>';
+      else q.innerHTML = 'Por marcar. <a href="#pack" style="font-weight:800">Propor dia e hora ›</a>';
       if (psd){ psd.textContent = 'Por marcar'; pss.textContent = 'o analista marca a data'; }
     } else {
       cont.style.display = '';
