@@ -1234,6 +1234,7 @@ details.an[open] > summary{border-bottom:1px solid var(--line)}
     if(a==='repor-atr' && c){ c.atr=null; guardarAtr(c); toast('Voltaram os pontos da posição ('+posDe(c)+').'); render(); return; }
     if(a==='rec-codigo' && c && window.__fiqRecCodigo){ window.__fiqRecCodigo(c).then(function(){ render(); toast('Código criado. Envia-o ao jogador por WhatsApp.'); }, function(){ toast('Não foi possível criar o código. Confirma a rede.'); }); return; }
     if(a==='avisos-g' && window.__fiqLigarAvisosG){ window.__fiqLigarAvisosG(); return; }
+    if(a==='avisos-teste' && window.__fiqTesteAvisosG){ window.__fiqTesteAvisosG(); return; }
     if(a==='reenviar'){ if(window.FIQ_CFG){ location.hash='convite-'+c.id; return; } toast('Email de ativação reenviado para '+c.email); }
     if(a==='suspender') toast('Esboço: aqui suspendes o acesso (pede confirmação).');
     if(a==='guardar-stats'){ document.querySelectorAll('[data-stat]').forEach(function(i){ c.stats[i.dataset.stat]=i.value; }); if(window.__fiqGravar) window.__fiqGravar(); toast('Estatísticas guardadas. O cliente já as vê.'); }
@@ -1446,9 +1447,21 @@ details.an[open] > summary{border-bottom:1px solid var(--line)}
       }); }); }).then(function(sub){ var j = sub.toJSON(); return SB.from('push_gestor').upsert({endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth}).then(function(r){ if (r.error) throw r.error; }); });
     }
     window.__fiqAvisosG = function(){
-      if (iosG && !standaloneG) return '<div class="card" style="border-color:var(--cobre)"><strong>Avisos de pedidos e mensagens</strong><div class="sub">No iPhone, instala primeiro a app no ecrã principal (Partilhar → Adicionar ao ecrã principal).</div></div>';
-      if (!podePushG || Notification.permission !== 'default') return '';
-      return '<div class="card between" style="border-color:var(--cobre);gap:12px"><span style="min-width:0"><strong style="display:block">Recebe avisos neste aparelho</strong><span class="sub">Quando um jogador pedir uma análise ou te mandar uma mensagem.</span></span><button class="btn cobre small" type="button" data-acao="avisos-g">Ligar</button></div>';
+      var tit = '<strong style="display:block">Avisos neste aparelho</strong>';
+      if (iosG && !standaloneG) return '<div class="card" style="border-color:var(--cobre)">' + tit + '<div class="sub">No iPhone, instala primeiro a gestão no ecrã principal (Partilhar → Adicionar ao ecrã principal) e abre-a por lá.</div></div>';
+      if (!podePushG) return '<div class="card" style="border-color:var(--bad)">' + tit + '<div class="sub">Este navegador não recebe avisos. No PC usa o Chrome ou o Edge; no telemóvel, a gestão instalada.</div></div>';
+      var p = Notification.permission;
+      if (p === 'default') return '<div class="card between" style="border-color:var(--cobre);gap:12px"><span style="min-width:0">' + tit + '<span class="sub">Dúvidas, pedidos de sessões e serviços, marcações e pagamentos dos teus clientes, como as outras notificações.</span></span><button class="btn cobre small" type="button" data-acao="avisos-g">Ligar</button></div>';
+      if (p === 'denied') return '<div class="card" style="border-color:var(--bad)">' + tit + '<div class="sub" style="color:var(--bad);font-weight:800">Bloqueados neste aparelho.</div><div class="sub">' + (/android/i.test(navigator.userAgent) ? 'No telemóvel: mantém o dedo no ícone da FieldIQ Gestão → Informações da app → Notificações → Permitir. Depois volta a abrir a app.' : 'No PC: carrega no cadeado ao lado do endereço (app.fieldiqcm.workers.dev) → Notificações → Permitir, e recarrega a página. No Windows confirma também em Definições → Sistema → Notificações que o Chrome/Edge pode mostrar notificações.') + '</div></div>';
+      return '<div class="card between" style="gap:12px"><span style="min-width:0">' + tit + '<span class="sub">✓ Ligados. Recebes dúvidas, pedidos, marcações e pagamentos aqui.</span></span><button class="btn ghost small" type="button" data-acao="avisos-teste">Enviar teste</button></div>';
+    };
+    window.__fiqTesteAvisosG = function(){
+      toast('A enviar aviso de teste…');
+      subG().catch(function(){}).then(function(){ return SB.functions.invoke('notificar', {body: {teste: true}}); }).then(function(r){
+        var d = r && r.data;
+        if (d && typeof d.enviados === 'number') toast(d.enviados ? 'Teste enviado para ' + d.enviados + (d.enviados === 1 ? ' aparelho' : ' aparelhos') + '. Deve aparecer daqui a segundos.' : 'Nenhum aparelho com avisos ligados. Liga-os primeiro.');
+        else toast('Ainda não foi possível enviar o teste (o servidor precisa da atualização).');
+      }).catch(function(){ toast('Não foi possível enviar o teste. Confirma a rede.'); });
     };
     window.__fiqLigarAvisosG = function(){
       if (!podePushG){ toast('Este navegador não recebe avisos.'); return; }

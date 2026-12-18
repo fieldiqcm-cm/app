@@ -2,6 +2,7 @@
 // GET  -> devolve a chave pública (o par de chaves é criado aqui na 1.ª vez e fica só no servidor).
 // POST (gestão)  -> envia o aviso para os aparelhos do cliente.
 // POST (jogador) -> {tipo:'pedido'|'mensagem'|'loja'|'pago'}: avisa o analista (texto feito aqui, a partir dos dados do servidor).
+// POST (gestão) {teste:true} -> aviso de teste para os aparelhos do analista.
 import webpush from "npm:web-push@3.6.7";
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 
@@ -29,6 +30,23 @@ async function chaves(): Promise<{ publicKey: string; privateKey: string }> {
   return novas;
 }
 
+// envia para todos os aparelhos do analista (telemóvel e PC); entrega prioritária, guarda até 24 h se o aparelho estiver desligado
+async function avisarGestor(titulo: string, texto: string, abrir: string): Promise<number> {
+  const { data: gs } = await admin.from("push_gestor").select("*");
+  let n = 0;
+  for (const s of gs ?? []) {
+    try {
+      await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, JSON.stringify({ titulo, texto, url: abrir }), { TTL: 86400, urgency: "high" });
+      n++;
+    } catch (e) {
+      const code = (e as { statusCode?: number }).statusCode;
+      console.error("push gestor falhou", code, new URL(s.endpoint).host);
+      if (code === 404 || code === 410) await admin.from("push_gestor").delete().eq("endpoint", s.endpoint);
+    }
+  }
+  return n;
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   try {
@@ -54,10 +72,18 @@ Deno.serve(async (req) => {
         texto = [a?.jogo, a?.data_txt, a?.nivel].filter(Boolean).join(" · ") || "Abre a gestão para veres o pedido.";
         abrir = "./gestao#cliente-" + c.id;
       } else if (corpo.tipo === "mensagem") {
-        const { data: m } = await admin.from("mensagens").select("texto").eq("cliente_id", c.id).eq("autor", "cliente").order("criado_em", { ascending: false }).limit(1).maybeSingle();
-        titulo = "Nova mensagem · " + nome;
+        const { data: m } = await admin.from("mensagens").select("texto,sobre").eq("cliente_id", c.id).eq("autor", "cliente").order("criado_em", { ascending: false }).limit(1).maybeSingle();
+        const sobre = String(m?.sobre ?? "");
+        if (sobre.startsWith("[[marcacao]]")) {
+          let a = "";
+          try { a = JSON.parse(sobre.slice(12)).a ?? ""; } catch (_) { /* */ }
+          titulo = (a === "aceite" ? "Sessão aceite · " : a === "contra" ? "Propõe outra data · " : "Pedido de marcação · ") + nome;
+          abrir = "./gestao#agenda";
+        } else {
+          titulo = "Nova dúvida · " + nome;
+          abrir = "./gestao#duvidas";
+        }
         texto = String(m?.texto ?? "").slice(0, 120);
-        abrir = "./gestao#duvidas";
       } else if (corpo.tipo === "loja" || corpo.tipo === "pago") {
         const { data: pd } = await admin.from("pedidos").select("ref,produto,valor,estado").eq("id", corpo.pedido_id ?? "").eq("cliente_id", c.id).maybeSingle();
         if (!pd) return resposta({ erro: "pedido não encontrado" }, 404);
@@ -65,20 +91,16 @@ Deno.serve(async (req) => {
         texto = pd.produto + " · " + String(pd.valor).replace(".", ",") + " € · " + pd.ref;
         abrir = "./gestao#loja";
       } else return resposta({ erro: "tipo desconhecido" }, 400);
-      const { data: gs } = await admin.from("push_gestor").select("*");
-      let n = 0;
-      for (const s of gs ?? []) {
-        try {
-          await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, JSON.stringify({ titulo, texto, url: abrir }));
-          n++;
-        } catch (e) {
-          const code = (e as { statusCode?: number }).statusCode;
-          if (code === 404 || code === 410) await admin.from("push_gestor").delete().eq("endpoint", s.endpoint);
-        }
-      }
+      const n = await avisarGestor(titulo, texto, abrir);
       return resposta({ enviados: n });
     }
 
+    // analista: aviso de teste para os próprios aparelhos
+    if (corpo.teste) {
+      const n = await avisarGestor("Aviso de teste · FieldIQ", "Os avisos estão a chegar a este aparelho.", "./gestao#painel");
+      const { count } = await admin.from("push_gestor").select("endpoint", { count: "exact", head: true });
+      return resposta({ enviados: n, aparelhos: count ?? 0 });
+    }
     // analista -> jogador
     if (corpo.chave) return resposta({ publicKey: k.publicKey });
     const { cliente_id, titulo, texto, abrir } = corpo;
