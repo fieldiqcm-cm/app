@@ -350,11 +350,11 @@ details.an[open] > summary{border-bottom:1px solid var(--line)}
 <script>
 (function(){
   var o = document.getElementById('ab-ov'); if (!o) return;
-  var visto = false; try { visto = Date.now() - (+localStorage.getItem('fiq-abertura-em') || 0) < 5 * 60 * 1000; } catch(e){}
+  var visto = false; try { visto = sessionStorage.getItem('fiq-abertura') === '1'; } catch(e){}
   var calmo = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (visto || calmo){ o.parentNode.removeChild(o); return; }
-  // marca logo ao começar: se a app mudar de página a meio (ex.: entrada → gestão), não repete
-  try { localStorage.setItem('fiq-abertura-em', String(Date.now())); } catch(e){}
+  // uma vez por cada abertura da app (janela); marca logo ao começar para não repetir ao passar da entrada para a gestão
+  try { sessionStorage.setItem('fiq-abertura', '1'); } catch(e){}
   o.classList.add('ab-play');
   function fim(){
     if (o.getAttribute('data-fim')) return; o.setAttribute('data-fim', '1');

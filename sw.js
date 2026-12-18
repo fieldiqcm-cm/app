@@ -1,8 +1,8 @@
 /* FieldIQ — service worker
-   Sempre que mudares ficheiros da app, aumenta a VERSAO (ex.: 'fieldiq-v89').
+   Sempre que mudares ficheiros da app, aumenta a VERSAO (ex.: 'fieldiq-v90').
    Estratégia: tenta sempre a rede primeiro (as alterações aparecem logo);
    sem rede, usa a cópia guardada (a app abre na mesma). */
-const VERSAO = 'fieldiq-v89';
+const VERSAO = 'fieldiq-v90';
 const BASE = [
   './',
   './index.html',
