@@ -2243,7 +2243,7 @@ nav.tabs a{position:relative}
   desenhaDuv();
 
   // ===== Marcar a próxima sessão: o jogador pede dia e hora, a FieldIQ aceita ou faz contraproposta =====
-  var mcModo = '';
+  var mcModo = '', MC_NOTA = '<p class="mc-s" style="color:var(--gold2);font-weight:700">* Mais facilidade de horário depois das 19h.</p>';
   function mcEnviar(a, o){
     if (soLeitura()) return;
     var od = lerDuvC(), k = idDuv(), ag = new Date();
@@ -2259,10 +2259,10 @@ nav.tabs a{position:relative}
     if (mcModo){
       var pre = est && est.o && !passou ? est.o : null;
       h = cab() + '<p class="mc-s">' + (mcModo === 'contra' ? 'Propõe outro dia e hora. A FieldIQ recebe um aviso e responde.' : 'Escolhe o dia e a hora que te dão jeito. A FieldIQ recebe um aviso e confirma ou propõe outra hora.') + '</p>' +
-        FiqMarc.formHTML(mcModo === 'contra' ? null : pre) +
+        FiqMarc.formHTML(mcModo === 'contra' ? null : pre) + MC_NOTA +
         '<div class="mc-bts"><button class="btn gold" type="button" data-mc="enviar">Enviar pedido</button><button class="btn ghost" type="button" data-mc="cancelar">Cancelar</button></div>';
     } else if (!est || passou){
-      h = cab() + '<div class="mc-q">Ainda sem data marcada</div><p class="mc-s">Pede o dia e a hora da próxima sessão. Recebes a resposta aqui e num aviso.</p>' +
+      h = cab() + '<div class="mc-q">Ainda sem data marcada</div><p class="mc-s">Pede o dia e a hora da próxima sessão. Recebes a resposta aqui e num aviso.</p>' + MC_NOTA +
         (lei ? '' : '<div class="mc-bts"><button class="btn gold" type="button" data-mc="pedir">Pedir data e hora</button></div>');
     } else if (est.o.a === 'aceite'){
       h = cab('<span class="pill on">✓ Marcada</span>') + '<div class="mc-q">' + escH(FiqMarc.quando(est.o)) + '</div>' + (est.o.n ? '<div class="mc-nota">' + escH(est.o.n) + '</div>' : '') +
