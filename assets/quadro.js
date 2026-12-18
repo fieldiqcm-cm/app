@@ -81,13 +81,28 @@
   // cada seta leva a peça onde começa (corridas e condução: jogador; passe e cruzamento: bola). Na condução a bola vai colada.
   function liga(P){
     var m = {}, usados = {};
-    P.setas.forEach(function(s, i){ var best = null, bd = 26; P.pecas.forEach(function(p){ if (eBola(s.t) !== (p.t === 'bola')) return; var d = Math.hypot(p.x-s.x1, p.y-s.y1); if (d < bd && !usados[p.id]){ bd = d; best = p.id; } }); if (best){ m[i] = {id: best}; usados[best] = 1; } });
-    P.setas.forEach(function(s, i){ if (s.t !== 'cond' || !m[i]) return; var j = P.pecas.filter(function(p){ return p.id === m[i].id; })[0];
+    // 1.º os passes e cruzamentos ficam com a bola; 2.º as corridas e conduções ficam com o jogador
+    function escolhe(i, s){ var best = null, bd = 26; P.pecas.forEach(function(p){ if (eBola(s.t) !== (p.t === 'bola')) return; var d = Math.hypot(p.x-s.x1, p.y-s.y1); if (d < bd && !usados[p.id]){ bd = d; best = p.id; } }); if (best){ m[i] = {id: best}; usados[best] = 1; } }
+    P.setas.forEach(function(s, i){ if (eBola(s.t)) escolhe(i, s); });
+    P.setas.forEach(function(s, i){ if (!eBola(s.t)) escolhe(i, s); });
+    // quem corre ou conduz com a bola junto aos pés leva-a com ele (se a bola não for passada nesse passo)
+    P.setas.forEach(function(s, i){ if (eBola(s.t) || !m[i]) return; var j = P.pecas.filter(function(p){ return p.id === m[i].id; })[0];
       var b = P.pecas.filter(function(p){ return p.t === 'bola' && !usados[p.id]; }).sort(function(a, c){ return Math.hypot(a.x-j.x, a.y-j.y) - Math.hypot(c.x-j.x, c.y-j.y); })[0];
       if (b && Math.hypot(b.x-j.x, b.y-j.y) < 26){ m[i].bola = b.id; m[i].bdx = b.x-j.x; m[i].bdy = b.y-j.y; usados[b.id] = 1; } });
     return m;
   }
-  function fimPos(P){ var m = liga(P), pos = {}; P.pecas.forEach(function(p){ pos[p.id] = {x: p.x, y: p.y}; }); Object.keys(m).forEach(function(i){ var s = P.setas[i], o = m[i]; pos[o.id] = {x: s.x2, y: s.y2}; if (o.bola) pos[o.bola] = {x: s.x2+o.bdx, y: s.y2+o.bdy}; }); return pos; }
+  // tempos de cada seta no passo (0..1): as corridas vão de 0 a .75; um passe que acaba onde uma corrida acaba chega ao mesmo tempo que o jogador
+  function janela(P, i){
+    var s = P.setas[i];
+    if (!eBola(s.t)) return [0, .75];
+    var encontro = P.setas.some(function(r){ return !eBola(r.t) && Math.hypot(r.x2-s.x2, r.y2-s.y2) < 34; });
+    return encontro ? [.3, .75] : [.4, 1];
+  }
+  function fimPos(P){ var m = liga(P), pos = {}; P.pecas.forEach(function(p){ pos[p.id] = {x: p.x, y: p.y}; });
+    Object.keys(m).forEach(function(i){ var s = P.setas[i], o = m[i]; pos[o.id] = {x: s.x2, y: s.y2}; if (o.bola) pos[o.bola] = {x: s.x2+o.bdx, y: s.y2+o.bdy}; });
+    // bola passada para onde um colega chega: fica aos pés dele (ligeiramente ao lado, para se ver o número)
+    Object.keys(m).forEach(function(i){ var s = P.setas[i]; if (!eBola(s.t)) return; var r = P.setas.filter(function(r){ return !eBola(r.t) && Math.hypot(r.x2-s.x2, r.y2-s.y2) < 34; })[0]; if (r) pos[m[i].id] = {x: r.x2+8, y: r.y2-8}; });
+    return pos; }
   function peca(p, x, y){
     var c = COR[p.t];
     if (p.t === 'bola') return '<g data-id="'+esc(p.id)+'" style="cursor:grab"><circle cx="'+x+'" cy="'+y+'" r="6" fill="#fff" stroke="#111" stroke-width="1.2"/><circle cx="'+x+'" cy="'+y+'" r="10" fill="transparent"/></g>';
@@ -105,7 +120,7 @@
     var fz = ta == null ? 1 : cl(ta*3);
     a.zonas.forEach(function(z, i){ s += '<rect data-k="z'+i+'" x="'+z.x+'" y="'+z.y+'" width="'+z.w+'" height="'+z.h+'" rx="7" fill="#C9A453" fill-opacity="'+(.12*fz)+'" stroke="#C9A453" stroke-opacity="'+fz+'" stroke-dasharray="5 4" stroke-width="1.6"/>'; });
     var m = liga(a), quem = {}; Object.keys(m).forEach(function(i){ quem[m[i].id] = {i: +i}; if (m[i].bola) quem[m[i].bola] = {i: +i, dx: m[i].bdx, dy: m[i].bdy}; });
-    function tr(i){ return eBola(a.setas[i].t) ? cl((ta-.4)/.6) : cl(ta/.75); }
+    function tr(i){ var w = janela(a, i); return cl((ta-w[0])/(w[1]-w[0])); }
     var fp = fimPos(a), pos = {};
     a.pecas.forEach(function(p){ var x = p.x, y = p.y, q2 = quem[p.id];
       if (q2 && ta != null){ var pp = ponto(a.setas[q2.i], ease(tr(q2.i))); x = pp.x+(q2.dx||0); y = pp.y+(q2.dy||0); }
@@ -247,7 +262,11 @@
           desenha(); return; }
         if (tool === 'foco'){ if (!g) return; guarda(); var o = P.pecas.filter(function(x){ return x.id === g.dataset.id; })[0]; o.foco = !o.foco; desenha(); return; }
         if (tool === 'linha'){ var o2 = g && P.pecas.filter(function(x){ return x.id === g.dataset.id; })[0]; if (o2 && o2.t === 'adv'){ if (E.linhaNova.indexOf(o2.id) < 0) E.linhaNova.push(o2.id); } else fechaLinha(); desenha(); return; }
-        if (tool === 'mover' && g){ guarda(); drag = {id: g.dataset.id, x0: p.x, y0: p.y, moveu: false}; s.setPointerCapture(e.pointerId); return; }
+        if (tool === 'mover' && g){ guarda(); drag = {id: g.dataset.id, x0: p.x, y0: p.y, moveu: false};
+          // ao arrastar um jogador com a bola junto aos pés, a bola vai com ele (de passo para passo)
+          var jd = P.pecas.filter(function(x){ return x.id === g.dataset.id; })[0];
+          if (jd && jd.t !== 'bola'){ var bd = P.pecas.filter(function(x){ return x.t === 'bola' && Math.hypot(x.x-jd.x, x.y-jd.y) < 26; })[0]; if (bd){ drag.bola = bd.id; drag.bdx = bd.x-jd.x; drag.bdy = bd.y-jd.y; } }
+          s.setPointerCapture(e.pointerId); return; }
         if (['tu','col','adv','bola'].indexOf(tool) >= 0){ guarda(); if (tool === 'tu') P.pecas = P.pecas.filter(function(x){ return x.t !== 'tu'; });
           var n = tool === 'col' ? String(P.pecas.filter(function(x){ return x.t === 'col'; }).length + 1) : ''; P.pecas.push({id: nid(), t: tool, n: n, x: p.x, y: p.y}); desenha(); return; }
         if (['passe','cruz','corrida','reta','cond'].indexOf(tool) >= 0){ guarda(); P.setas.push({t: tool, x1: p.x, y1: p.y, x2: p.x, y2: p.y}); drag = {seta: P.setas.length-1}; s.setPointerCapture(e.pointerId); return; }
@@ -255,7 +274,7 @@
       });
       s.addEventListener('pointermove', function(e){
         if (!drag) return; var P = Q.passos[cur], p = pt(e);
-        if (drag.id){ if (!drag.moveu && Math.hypot(p.x-drag.x0, p.y-drag.y0) < 4) return; drag.moveu = true; var o = P.pecas.filter(function(x){ return x.id === drag.id; })[0]; if (o){ o.x = Math.max(10, Math.min(W-10, p.x)); o.y = Math.max(10, Math.min(H-10, p.y)); } }
+        if (drag.id){ if (!drag.moveu && Math.hypot(p.x-drag.x0, p.y-drag.y0) < 4) return; drag.moveu = true; var o = P.pecas.filter(function(x){ return x.id === drag.id; })[0]; if (o){ o.x = Math.max(10, Math.min(W-10, p.x)); o.y = Math.max(10, Math.min(H-10, p.y)); if (drag.bola){ var bb = P.pecas.filter(function(x){ return x.id === drag.bola; })[0]; if (bb){ bb.x = o.x+drag.bdx; bb.y = o.y+drag.bdy; } } } }
         else if (drag.seta != null){ var a = P.setas[drag.seta]; a.x2 = p.x; a.y2 = p.y; }
         else if (drag.zona != null){ var z = P.zonas[drag.zona]; z.x = Math.min(z.ox, p.x); z.y = Math.min(z.oy, p.y); z.w = Math.abs(p.x-z.ox); z.h = Math.abs(p.y-z.oy); }
         ed.innerHTML = svg(Q, cur, null, 0, E); ligaSvg();
