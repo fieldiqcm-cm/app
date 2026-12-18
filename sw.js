@@ -2,7 +2,7 @@
    Sempre que mudares ficheiros da app, aumenta a VERSAO (ex.: 'fieldiq-v92').
    Estratégia: tenta sempre a rede primeiro (as alterações aparecem logo);
    sem rede, usa a cópia guardada (a app abre na mesma). */
-const VERSAO = 'fieldiq-v92';
+const VERSAO = 'fieldiq-v93';
 const BASE = [
   './',
   './index.html',
@@ -14,6 +14,7 @@ const BASE = [
   './assets/icons/apple-touch-icon.png',
   './assets/icons/emblema-96.png',
   './assets/quadro.js',
+  './assets/marcacao.js',
   './assets/fonts/mulish-latin-400-normal.woff2',
   './assets/fonts/mulish-latin-600-normal.woff2',
   './assets/fonts/mulish-latin-800-normal.woff2',

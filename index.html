@@ -122,6 +122,17 @@ body.ver-como .vc-faixa{display:flex;position:fixed;left:50%;bottom:calc(14px + 
 .vc-faixa span{overflow:hidden;text-overflow:ellipsis}
 .vc-faixa a{background:#1B1815;color:#F2E6C8;text-decoration:none;border-radius:99px;padding:6px 12px;font-size:12px}
 
+.mc-card{display:flex;flex-direction:column;gap:12px}
+.mc-card .mc-q{font-family:var(--display,inherit);font-size:21px;font-weight:700;line-height:1.25}
+.mc-card .mc-s{font-size:13px;color:var(--muted);line-height:1.5;margin:0}
+.mc-card .mc-nota{font-size:13px;color:var(--muted);border-left:2px solid var(--gold);padding-left:10px;font-style:italic}
+.mc-card .mc-bts{display:flex;gap:10px;flex-wrap:wrap}.mc-card .mc-bts .btn{flex:1 1 150px;width:auto;height:48px}
+.mc-campos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mc-form label{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:800;color:var(--muted);min-width:0}
+.mc-form .input{height:48px;font-size:15px;color-scheme:dark}
+.mc-form{display:flex;flex-direction:column;gap:10px}
+.mc-pend{background:rgba(224,160,59,.16);color:#E0A03B}
+.msg.msg-mc .tx{white-space:pre-line;font-weight:700}
 .msg.msg-q{max-width:min(100%,360px)}
 .msg.msg-q .tx{display:block;margin-top:6px}
 
@@ -876,6 +887,7 @@ nav.tabs a{position:relative}
 @keyframes abTrava{0%{opacity:0;width:44%}25%{opacity:1;width:24%}50%{opacity:1;width:12%}68%{opacity:1;width:12%}100%{opacity:0;width:86%}}
 </style>
 <script src="assets/quadro.js"></script>
+<script src="assets/marcacao.js"></script>
 </head>
 <body>
 <div class="vc-faixa" role="status"><span>A ver como <b id="vc-nome">o cliente</b> · só para ver</span><a href="gestao.html#painel">Voltar à gestão</a></div>
@@ -1620,6 +1632,8 @@ nav.tabs a{position:relative}
   <div class="scroll">
     <div><div class="eyebrow">Sessões e pagamentos</div><h1>O meu <em>plano</em></h1></div>
 
+    <div class="card mc-card" id="mc-card"></div>
+
     <div id="v-pack" style="display:flex;flex-direction:column;gap:16px">
       <div class="card">
         <div class="between"><span class="eyebrow" style="letter-spacing:1.8px">Pack <span id="pk-nivel">Pro</span> · 4 sessões</span><span class="pill" id="pk-pill"></span></div>
@@ -1871,7 +1885,7 @@ nav.tabs a{position:relative}
   var FOTO_EX = {'tiago@exemplo.pt': 'assets/exemplo/tiago.jpg'};
   function lerPerfil(em){ var pf = null; try { var v = localStorage.getItem('fiq-perfil:' + em); if (v) pf = JSON.parse(v); } catch(e){} if (!pf) pf = CONTAS[em] ? CONTAS[em].perfil : null; if (pf && !pf.foto && FOTO_EX[em] && !pf.semFoto){ pf = Object.assign({}, pf, {foto: FOTO_EX[em]}); } return pf; }
   function entrarComo(conta, em){
-    contaAtual = conta; emailAtual = em || 'tiago@exemplo.pt'; poePack(conta.pack); renderPack();
+    contaAtual = conta; emailAtual = em || 'tiago@exemplo.pt'; poePack(conta.pack); renderPack(); renderMarc();
     var pf = lerPerfil(emailAtual);
     if (!pf){ location.hash = 'completar'; return; }
     mostrarSaudacao(pf); location.hash = 'inicio';
@@ -2207,7 +2221,8 @@ nav.tabs a{position:relative}
       m.innerHTML = '<span class="sobre"></span><span class="tx"></span><small></small>';
       m.querySelector('.sobre').textContent = x.de === 'cli' ? (x.sb || 'Geral') : 'Analista';
       var qm = window.FiqQuadro && FiqQuadro.ehQuadro(x.t) ? FiqQuadro.mensagem(x.t) : null;
-      if (qm){ m.classList.add('msg-q'); m.querySelector('.tx').appendChild(qm.el); } else m.querySelector('.tx').textContent = (window.FiqQuadro && FiqQuadro.ehQuadro(x.t)) ? 'Lance no quadro tático' : x.t;
+      if (window.FiqMarc && FiqMarc.eh(x.t)){ m.classList.add('msg-mc'); m.querySelector('.sobre').textContent = 'Marcação'; m.querySelector('.tx').textContent = FiqMarc.texto(x.t, x.de === 'cli'); }
+      else if (qm){ m.classList.add('msg-q'); m.querySelector('.tx').appendChild(qm.el); } else m.querySelector('.tx').textContent = (window.FiqQuadro && FiqQuadro.ehQuadro(x.t)) ? 'Lance no quadro tático' : x.t;
       var resp = x.de === 'cli' && l.slice(i + 1).some(function(y){ return y.de !== 'cli'; });
       m.querySelector('small').textContent = (x.q || '') + (x.de === 'cli' ? (resp ? ' · Respondida' : ' · Enviada') : '');
       th.appendChild(m);
@@ -2227,6 +2242,60 @@ nav.tabs a{position:relative}
     var l = lerDuvC()[idDuv()] || [], u = l[l.length - 1]; if (u && u.de !== 'cli') toast('O analista respondeu à tua dúvida.');
   });
   desenhaDuv();
+
+  // ===== Marcar a próxima sessão: o jogador pede dia e hora, a FieldIQ aceita ou faz contraproposta =====
+  var mcModo = '';
+  function mcEnviar(a, o){
+    if (soLeitura()) return;
+    var od = lerDuvC(), k = idDuv(), ag = new Date();
+    (od[k] = od[k] || []).push({de: 'cli', sb: 'Marcação', t: FiqMarc.criar(a, o.d, o.h, o.n), q: 'Hoje, ' + String(ag.getHours()).padStart(2,'0') + 'h' + String(ag.getMinutes()).padStart(2,'0'), ts: Date.now()});
+    gravaDuvC(od); mcModo = ''; renderMarc(); desenhaDuv();
+  }
+  function renderMarc(){
+    var el = document.getElementById('mc-card'); if (!el || !window.FiqMarc) return;
+    var est = FiqMarc.estado(lerDuvC()[idDuv()] || []), lei = !!window.__fiqLeitura, h = '';
+    var passou = est && est.data && est.data < new Date();
+    var cab = function(p){ return '<div class="between"><span class="eyebrow" style="letter-spacing:1.8px">Próxima sessão</span>' + (p || '') + '</div>'; };
+    if (mcModo){
+      var pre = est && est.o && !passou ? est.o : null;
+      h = cab() + '<p class="mc-s">' + (mcModo === 'contra' ? 'Propõe outro dia e hora. A FieldIQ recebe um aviso e responde.' : 'Escolhe o dia e a hora que te dão jeito. A FieldIQ recebe um aviso e confirma ou propõe outra hora.') + '</p>' +
+        FiqMarc.formHTML('cli', mcModo === 'contra' ? null : pre) +
+        '<div class="mc-bts"><button class="btn gold" type="button" data-mc="enviar">Enviar pedido</button><button class="btn ghost" type="button" data-mc="cancelar">Cancelar</button></div>';
+    } else if (!est || passou){
+      h = cab() + '<div class="mc-q">Ainda sem data marcada</div><p class="mc-s">Pede o dia e a hora da próxima sessão. Recebes a resposta aqui e num aviso.</p>' +
+        (lei ? '' : '<div class="mc-bts"><button class="btn gold" type="button" data-mc="pedir">Pedir data e hora</button></div>');
+    } else if (est.o.a === 'aceite'){
+      h = cab('<span class="pill on">✓ Marcada</span>') + '<div class="mc-q">' + escH(FiqMarc.quando(est.o)) + '</div>' + (est.o.n ? '<div class="mc-nota">' + escH(est.o.n) + '</div>' : '') +
+        '<p class="mc-s">Também vês a contagem decrescente no Início.</p>' + (lei ? '' : '<div class="mc-bts"><button class="btn ghost" type="button" data-mc="pedir">Pedir outra data</button></div>');
+    } else if (est.deJogador){
+      h = cab('<span class="pill mc-pend">À espera de resposta</span>') + '<div class="mc-q">' + escH(FiqMarc.quando(est.o)) + '</div>' + (est.o.n ? '<div class="mc-nota">' + escH(est.o.n) + '</div>' : '') +
+        '<p class="mc-s">Pedido enviado. A FieldIQ confirma ou propõe outra hora, e recebes um aviso.</p>' + (lei ? '' : '<div class="mc-bts"><button class="btn ghost" type="button" data-mc="pedir">Mudar o pedido</button></div>');
+    } else {
+      h = cab('<span class="pill mc-pend">Nova proposta</span>') + '<p class="mc-s" style="margin-top:-4px">A FieldIQ propõe:</p><div class="mc-q">' + escH(FiqMarc.quando(est.o)) + '</div>' + (est.o.n ? '<div class="mc-nota">' + escH(est.o.n) + '</div>' : '') +
+        (lei ? '' : '<div class="mc-bts"><button class="btn gold" type="button" data-mc="aceitar">Aceitar</button><button class="btn ghost" type="button" data-mc="contra">Propor outra data</button></div>');
+    }
+    el.innerHTML = h;
+  }
+  document.getElementById('mc-card').addEventListener('click', function(e){
+    var b = e.target.closest('[data-mc]'); if (!b) return;
+    var a = b.dataset.mc, est = FiqMarc.estado(lerDuvC()[idDuv()] || []);
+    if (a === 'pedir' || a === 'contra'){ if (soLeitura()) return; mcModo = a; renderMarc(); var i = document.querySelector('#mc-card .mc-d'); if (i) i.focus(); return; }
+    if (a === 'cancelar'){ mcModo = ''; renderMarc(); return; }
+    if (a === 'aceitar' && est){ mcEnviar('aceite', est.o); toast('Sessão marcada. A FieldIQ recebe um aviso.'); return; }
+    if (a === 'enviar'){
+      var f = FiqMarc.lerForm(document.getElementById('mc-card')); if (!f) return;
+      if (f.erro){ toast(f.erro); return; }
+      var tipo = mcModo === 'contra' ? 'contra' : 'pedido';
+      mcEnviar(tipo, f); toast('Pedido enviado. Recebes um aviso com a resposta.');
+    }
+  });
+  window.addEventListener('hashchange', function(){ if (location.hash === '#pack'){ mcModo = ''; renderMarc(); } });
+  window.addEventListener('storage', function(e){
+    if (e.key !== 'fiq-demo-duvidas') return;
+    var est = FiqMarc.estado(lerDuvC()[idDuv()] || []); if (!mcModo) renderMarc();
+    if (est && !est.deJogador && est.ts > Date.now() - 60000){ toast(est.o.a === 'aceite' ? 'A FieldIQ confirmou a tua sessão.' : 'A FieldIQ propôs outra hora para a sessão.'); renderFoco && renderFoco(); }
+  });
+  renderMarc();
 
   // ===== Vídeo (YouTube não listado) e links de transferência =====
   (function(){
@@ -2734,6 +2803,7 @@ nav.tabs a{position:relative}
   var PS_EX = {'tiago@exemplo.pt': 4, 'rui@exemplo.pt': 6};
   function lerSessao(){
     try { var o = JSON.parse(localStorage.getItem('fiq-demo-proxsessao') || '{}'); if (o[emailAtual]) return new Date(o[emailAtual]); } catch(e){}
+    try { var em2 = FiqMarc.estado(lerDuvC()[idDuv()] || []); if (em2 && em2.o.a === 'aceite' && em2.data && em2.data > new Date()) return em2.data; } catch(e){}
     if (PS_EX[emailAtual]){ var d = new Date(); d.setDate(d.getDate() + PS_EX[emailAtual]); d.setHours(21, 0, 0, 0); return d; }
     return null;
   }
@@ -3194,7 +3264,7 @@ nav.tabs a{position:relative}
       contaAtual = CONTAS[em]; emailAtual = em;
       guardarConta(em); poeDemo(false);
       document.querySelectorAll('#thread .msg:not(.extra)').forEach(function(x){ x.remove(); });
-      poePack(contaAtual.pack); renderPack();
+      poePack(contaAtual.pack); renderPack(); renderMarc();
       var f = document.querySelector('#s-analises .chip[aria-pressed="true"]'); desenhar(f ? f.dataset.f : 'Todas');
       desenhaDuv(); contaDuv();
       aplicarConteudo();
@@ -3226,7 +3296,7 @@ nav.tabs a{position:relative}
         var antes = REAL['fiq-demo-duvidas'];
         carregarDados().then(function(){
           var em = cli.email.toLowerCase(); contaAtual = CONTAS[em];
-          poePack(contaAtual.pack); renderPack();
+          poePack(contaAtual.pack); renderPack(); renderMarc();
           var f = document.querySelector('#s-analises .chip[aria-pressed="true"]'); desenhar(f ? f.dataset.f : 'Todas');
           aplicarConteudo();
           if (REAL['fiq-demo-duvidas'] !== antes) window.dispatchEvent(new StorageEvent('storage', {key: 'fiq-demo-duvidas'}));
