@@ -21,18 +21,22 @@ const anon = Deno.env.get("SUPABASE_ANON_KEY")!;
 const admin = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 
 async function chaves(): Promise<{ publicKey: string; privateKey: string }> {
-  const { data } = await admin.from("config_privada").select("k,v").in("k", ["vapid_pub", "vapid_priv"]);
+  const { data, error } = await admin.from("config_privada").select("k,v").in("k", ["vapid_pub", "vapid_priv"]);
+  // sem acesso à tabela: erro claro (nunca criar chaves novas, que desligariam todos os aparelhos)
+  if (error) throw new Error("config_privada: " + error.message);
   const m: Record<string, string> = {};
   (data ?? []).forEach((r: { k: string; v: string }) => (m[r.k] = r.v));
   if (m.vapid_pub && m.vapid_priv) return { publicKey: m.vapid_pub, privateKey: m.vapid_priv };
   const novas = webpush.generateVAPIDKeys();
-  await admin.from("config_privada").upsert([{ k: "vapid_pub", v: novas.publicKey }, { k: "vapid_priv", v: novas.privateKey }]);
+  const { error: e2 } = await admin.from("config_privada").upsert([{ k: "vapid_pub", v: novas.publicKey }, { k: "vapid_priv", v: novas.privateKey }]);
+  if (e2) throw new Error("config_privada: " + e2.message);
   return novas;
 }
 
 // envia para todos os aparelhos do analista (telemóvel e PC); entrega prioritária, guarda até 24 h se o aparelho estiver desligado
 async function avisarGestor(titulo: string, texto: string, abrir: string): Promise<number> {
-  const { data: gs } = await admin.from("push_gestor").select("*");
+  const { data: gs, error } = await admin.from("push_gestor").select("*");
+  if (error) { console.error("push_gestor", error.message); throw new Error("push_gestor: " + error.message); }
   let n = 0;
   for (const s of gs ?? []) {
     try {
@@ -61,7 +65,8 @@ Deno.serve(async (req) => {
 
     // jogador -> analista
     if ((user.email ?? "").toLowerCase() !== GESTOR) {
-      const { data: c } = await admin.from("clientes").select("id,email,extra").eq("user_id", user.id).maybeSingle();
+      const { data: c, error: ec } = await admin.from("clientes").select("id,email,extra").eq("user_id", user.id).maybeSingle();
+      if (ec) { console.error("clientes", ec.message); return resposta({ erro: "servidor sem acesso aos clientes: " + ec.message }, 500); }
       if (!c) return resposta({ erro: "sem permissão" }, 403);
       const { data: pf } = await admin.from("perfis").select("dados").eq("cliente_id", c.id).maybeSingle();
       const nome = (pf?.dados?.nome as string) || (c.extra?.nome as string) || c.email.split("@")[0];
