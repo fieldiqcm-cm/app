@@ -150,6 +150,44 @@ label.l{font-size:12px;font-weight:800;color:var(--muted);letter-spacing:.6px}
 .msg .sb{display:block;font-size:10px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;margin-bottom:4px;opacity:.75}
 .msg.cli2{align-self:flex-start;background:var(--field);border:1px solid var(--line);border-bottom-left-radius:4px}
 .msg.eu{align-self:flex-end;background:var(--ink);color:var(--on-ink);border-bottom-right-radius:4px}
+/* finanças */
+.fin-wrap{grid-column:1 / -1;display:flex;flex-direction:column;gap:14px;min-width:0}
+.fin-top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px}
+.fin-ctl{display:flex;gap:8px;align-items:center}.fin-ctl .input{width:auto;height:40px;font-weight:800}.fin-ctl .btn{width:auto}
+.fin-tabs{display:flex;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px;overflow-x:auto}
+.fin-tabs button{border:0;background:transparent;border-radius:10px;height:38px;padding:0 16px;font:800 14px var(--body);color:var(--muted);cursor:pointer;white-space:nowrap}
+.fin-tabs button.on{background:var(--ink);color:var(--on-ink)}
+.fin-kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.fin-kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.fin-kpi small{display:block;font-size:11px;font-weight:900;letter-spacing:.06em;color:var(--dim)}
+.fin-kpi b{display:block;font:700 26px/1.15 var(--display);margin:4px 0 2px;font-variant-numeric:tabular-nums}
+.fin-kpi span{font-size:12px;color:var(--dim)}
+.fin-kpi.lucro{background:var(--ink);color:var(--on-ink);border-color:var(--ink)}.fin-kpi.lucro small,.fin-kpi.lucro span{color:inherit;opacity:.75}
+.fin-kpi.falta b{color:var(--warn)}
+.fin-g2{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:12px;align-items:start}
+.fin-sc{overflow-x:auto}
+.fin-t{width:100%;border-collapse:collapse;font-size:13.5px}
+.fin-t th{text-align:left;font-size:11px;letter-spacing:.04em;color:var(--dim);font-weight:900;padding:6px 8px;border-bottom:1px solid var(--line2,var(--line))}
+.fin-t td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+.fin-t .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fin-t tr.tot td{font-weight:900;border-bottom:0}
+.fin-t .sub{font-size:12px;margin:2px 0 0}
+.fin-v{min-width:980px}.fin-mm{min-width:640px}
+.fin-bar{display:inline-block;width:calc(100% - 70px);height:12px;border-radius:4px;background:var(--line);vertical-align:middle;margin-right:6px}
+.fin-bar i{display:block;height:100%;border-radius:4px;background:var(--cobre);min-width:2px}
+.fin-quem{margin-top:10px;display:flex;flex-direction:column;gap:4px;font-size:13px}.fin-quem div{display:flex;gap:6px}.fin-quem span{margin-left:auto;font-weight:900;color:var(--warn)}
+.fin-tag{font-size:10px;font-weight:900;letter-spacing:.05em;color:var(--cobre);border:1px solid currentColor;border-radius:5px;padding:0 4px;vertical-align:1px}
+.fin-acoes{white-space:nowrap}.fin-acoes .btn{width:100%;display:flex;margin:0 0 6px}
+.fin-form{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.fin-form label,.fin-pagf label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:800;color:var(--muted);min-width:0}
+.fin-form .w2{grid-column:span 2}
+.fin-calc{margin-top:10px;background:var(--bg);border-radius:12px;padding:10px 12px;font-size:13px;display:flex;flex-wrap:wrap;gap:14px}
+.fin-calc:empty{display:none}
+.fin-pagf{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}.fin-pagf .input{height:40px;width:150px}.fin-pagf .btn{width:auto}
+.fin-pagrow td{background:var(--warn-bg)}
+.fin-preco{width:90px;height:36px;text-align:right}
+@media (max-width:1000px){.fin-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.fin-kpi.lucro{grid-column:span 2}.fin-g2{grid-template-columns:1fr}}
+@media (max-width:640px){.fin-form{grid-template-columns:1fr 1fr}.fin-top h1{font-size:28px}}
 /* agenda */
 .ag-top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px}
 .ag-ctl{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
@@ -202,7 +240,7 @@ label.l{font-size:12px;font-weight:800;color:var(--muted);letter-spacing:.6px}
 .mc-form{display:flex;flex-direction:column;gap:8px}
 .mc-form label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:800;color:var(--muted);min-width:0}
 .lock{font-size:13px;color:var(--dim);border:1px dashed var(--line2);border-radius:12px;padding:12px}
-nav.tabs{flex-shrink:0;border-top:1px solid var(--line2);background:var(--nav);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding-bottom:max(8px, env(safe-area-inset-bottom,0px))}
+nav.tabs{flex-shrink:0;border-top:1px solid var(--line2);background:var(--nav);display:grid;grid-template-columns:repeat(7,minmax(0,1fr));padding-bottom:max(8px, env(safe-area-inset-bottom,0px))}
 nav.tabs a{height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-decoration:none;color:var(--dim);font-size:11px;font-weight:800;position:relative}
 nav.tabs a[aria-current="page"]{color:var(--cobre)}
 nav.tabs .badge{top:6px;right:calc(50% - 22px)}
@@ -427,6 +465,7 @@ details.an[open] > summary{border-bottom:1px solid var(--line)}
     <a href="#painel" data-t="painel"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Painel</a>
     <a href="#clientes" data-t="clientes"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21c1.2-3.5 3.8-5 7-5s5.8 1.5 7 5"/><path d="M16 4a4 4 0 0 1 0 8"/><path d="M19 16c1.5.8 2.4 2.5 3 5"/></svg>Clientes</a>
     <a href="#agenda" data-t="agenda" style="position:relative"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M8 14h3v3H8z"/></svg>Agenda<span class="badge" id="tab-badge-ag" hidden>0</span></a>
+    <a href="#financas" data-t="financas"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Finanças</a>
     <a href="#duvidas" data-t="duvidas"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>Dúvidas<span class="badge" id="tab-badge" hidden>0</span></a>
     <a href="#loja" data-t="loja" style="position:relative"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>Loja<span class="badge" id="tab-badge-loja" hidden></span></a>
     <button class="nav-tema tema-btn" type="button" data-tema-toggle aria-label="Mudar o modo de cor"><svg class="ico-sol" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="ico-lua" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><span>Claro / escuro</span></button>
@@ -820,6 +859,231 @@ details.an[open] > summary{border-bottom:1px solid var(--line)}
     });
     return h+'</div>';
   }
+  // ===== Finanças (só a gestão): o Excel "FieldIQ_Controlo_Financeiro" dentro da app =====
+  // Os packs dos clientes da app (ficha → Sessões e pagamento) entram sozinhos; os pagamentos são os mesmos da ficha.
+  // Aqui lançam-se as outras vendas (vendas antigas, melhores momentos, clientes fora da app), despesas e preços.
+  var FIN_ROWS=null, FIN_ERR=false, FIN_ABA='painel', FIN_ANO=String(new Date().getFullYear()), FIN_ED=null, FIN_PAG=null, FIN_DEL=null;
+  var FIN_NOME={'PERFORMANCE':'Performance','PRO':'Pro','ELITE':'Elite','MM ESSENCIAL':'Melhores momentos · Essencial','MM COMPLETO':'Melhores momentos · Completo','MM ÉPOCA':'Melhores momentos · Época'};
+  var FIN_P0=[['PERFORMANCE','Individual','—','30 min',45],['PERFORMANCE','Pack 4','—','30 min',160],['PRO','Individual','Sim','30 a 40 min',70],['PRO','Pack 4','Sim','30 a 40 min',250],['PRO','Individual','Não','30 a 40 min',65],['PRO','Pack 4','Não','30 a 40 min',230],['ELITE','Individual','Sim','45 a 60 min',110],['ELITE','Pack 4','Sim','45 a 60 min',400],['ELITE','Individual','Não','45 a 60 min',100],['ELITE','Pack 4','Não','45 a 60 min',370],['MM ESSENCIAL','Individual','—','até 3:00',50],['MM COMPLETO','Individual','—','até 4:00',80],['MM ÉPOCA','Individual','—','até 6:00',110]];
+  var FIN_EXTRAS=[['Indicação (cliente traz outro cliente)','−5 €','Uma vez por indicação, a quem indica ou a quem é indicado'],['Jogo sem estatísticas (Pro e Elite)','—','Já está na tabela: escolhe «Não» em «Jogo com estatísticas»'],['Melhores momentos: jogo extra','15 €','Por jogo além dos incluídos (2 / 3 / 4)'],['Melhores momentos: versão de 30 s','20 €','Já incluída no formato Época'],['Melhores momentos: segundo formato','15 €','Vertical + horizontal; já incluído no Época'],['Melhores momentos: entrega em 72 h','25 €','Entrega normal em cerca de 10 dias'],['Melhores momentos: lances já cortados','−15 €','Proposta especial, só caso a caso']];
+  var FIN_MES=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+  var FIN_EST={pago:['Pago','p-ok'],parcial:['Parcial','p-warn'],porpagar:['Por pagar','p-bad'],oferta:['Oferta','p-soft']};
+  function finDemo(){ return [
+    {id:'fd1',tipo:'venda',dados:{d:FIN_ANO+'-03-10',j:'Jogador Exemplo',s:'MM COMPLETO',f:'Individual',e:'—',t:80,ac:null,mot:'',feitas:1,pags:[{d:FIN_ANO+'-03-10',v:80,m:'MB WAY'}],nota:'Exemplo fictício'}},
+    {id:'fd2',tipo:'despesa',dados:{d:FIN_ANO+'-02-01',c:'Software',x:'Programa de edição (exemplo)',v:12}}]; }
+  function finCarregar(){
+    if(FIN_ROWS||finCarregar.a) return;
+    if(REAL_G && (!window.__fiqFinLer || !logado)) return; // na app publicada nunca usa os exemplos
+    finCarregar.a=1;
+    var p=window.__fiqFinLer?window.__fiqFinLer():Promise.resolve((function(){ try{ return JSON.parse(localStorage.getItem('fiq-demo-financas')||'null'); }catch(e){ return null; } })()||finDemo());
+    p.then(function(l){ FIN_ROWS=l||[]; FIN_ERR=false; if(location.hash==='#financas') render(); }).catch(function(e){ console.error(e); FIN_ERR=true; finCarregar.a=0; if(location.hash==='#financas') render(); });
+  }
+  function finSalvarDemo(){ if(!window.__fiqFinGravar) try{ localStorage.setItem('fiq-demo-financas',JSON.stringify(FIN_ROWS)); }catch(e){} }
+  function finGravar(row){
+    if(!row.id) row.id=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():'f'+Date.now()+Math.random().toString(36).slice(2);
+    var i=FIN_ROWS.findIndex(function(r){ return r.id===row.id; }); if(i>=0) FIN_ROWS[i]=row; else FIN_ROWS.push(row);
+    finSalvarDemo();
+    if(window.__fiqFinGravar) window.__fiqFinGravar(row).catch(function(e){ console.error(e); toast('Não foi possível guardar nas finanças. Confirma a rede.'); });
+  }
+  function finApagar(id){
+    FIN_ROWS=FIN_ROWS.filter(function(r){ return r.id!==id; }); finSalvarDemo();
+    if(window.__fiqFinApagar) window.__fiqFinApagar(id).catch(function(e){ console.error(e); toast('Não foi possível apagar. Confirma a rede.'); });
+  }
+  function finPrecos(){ var r=(FIN_ROWS||[]).filter(function(x){ return x.tipo==='precos'; })[0]; return r&&r.dados&&r.dados.lista?r.dados.lista:FIN_P0; }
+  function finTab(s,f,e){ var l=finPrecos(); for(var i=0;i<l.length;i++){ var p=l[i]; if(p[0]===s&&p[1]===f&&(p[2]===e||p[2]==='—')) return +p[4]; } return null; }
+  function finMeta(cid){ var r=(FIN_ROWS||[]).filter(function(x){ return x.tipo==='cliente'&&x.dados&&x.dados.cid===cid; })[0]; return r||null; }
+  function finISO(p){
+    if(p&&p._data) return String(p._data).slice(0,10);
+    var m=String((p&&p.d)||'').match(/(\d+)\s+([a-zç]+)/i), ag=new Date();
+    if(m){ var mi=MESES_C.indexOf(m[2].toLowerCase().slice(0,3)); if(mi>=0) return ag.getFullYear()+'-'+String(mi+1).padStart(2,'0')+'-'+String(+m[1]).padStart(2,'0'); }
+    return ag.getFullYear()+'-'+String(ag.getMonth()+1).padStart(2,'0')+'-'+String(ag.getDate()).padStart(2,'0');
+  }
+  function finHoje(){ return finISO(null); }
+  function finServDe(txt){ txt=String(txt||''); return /época/i.test(txt)?'MM ÉPOCA':/completo/i.test(txt)?'MM COMPLETO':/essencial/i.test(txt)?'MM ESSENCIAL':/elite/i.test(txt)?'ELITE':/pro\b/i.test(txt)?'PRO':'PERFORMANCE'; }
+  function finCalc(v){
+    var fat=(v.ac!=null&&v.ac!=='')?+v.ac:(v.t==null?0:+v.t), pago=(v.pags||[]).reduce(function(a,p){ return a+(+p.v||0); },0), falta=Math.max(0,fat-pago);
+    v.fat=fat; v.pago=pago; v.falta=falta; v.porFazer=Math.max(0,v.inc-(+v.feitas||0));
+    v.est=fat===0?'oferta':falta<=0?'pago':(pago>0?'parcial':'porpagar'); return v;
+  }
+  function finVendas(){
+    var L=[];
+    clientes.forEach(function(c){
+      if(/\+teste@/i.test(c.email||'')) return; // o tester não conta para as finanças
+      if(!(+c.preco) && !(c.pagamentos||[]).length) return;
+      var mr=finMeta(c.id), m=mr?mr.dados:{}, s=String(c.pack||'Performance').toUpperCase(), f=c.formato==='Pack 4'?'Pack 4':'Individual';
+      var e=(s==='PRO'||s==='ELITE')?(m.e||'Sim'):'—';
+      var pags=(c.pagamentos||[]).map(function(p){ return {d:finISO(p),v:+p.v||0,m:p.m||''}; });
+      var feitas=anPagas(c).filter(function(a){ return a.estado==='Concluída'; }).length, inc=+c.total||(f==='Pack 4'?4:1);
+      L.push(finCalc({k:'app-'+c.id,orig:'app',cid:c.id,d:m.d||(pags[0]&&pags[0].d)||finHoje(),j:nomeDe(c),s:s,f:f,e:e,t:finTab(s,f,e),ac:+c.preco,mot:m.mot||'',feitas:Math.min(feitas,inc),inc:inc,pags:pags,nota:m.nota||''}));
+    });
+    (FIN_ROWS||[]).filter(function(r){ return r.tipo==='venda'; }).forEach(function(r){
+      var x=r.dados||{}, c=x.cid?cli(x.cid):null, inc=String(x.s).indexOf('MM')===0?1:(x.f==='Pack 4'?4:1);
+      L.push(finCalc({k:'man-'+r.id,orig:'man',id:r.id,cid:x.cid||null,d:x.d,j:c?nomeDe(c):(x.j||'—'),s:x.s,f:x.f,e:x.e||'—',t:x.t!=null?+x.t:finTab(x.s,x.f,x.e||'—'),ac:x.ac,mot:x.mot||'',feitas:+x.feitas||0,inc:inc,pags:x.pags||[],nota:x.nota||''}));
+    });
+    PEDIDOS.forEach(function(p){
+      if(['pag','pre','ent'].indexOf(p.estado)<0) return;
+      var s=finServDe(p.produto), f=/pack|4 an/i.test(p.produto||'')?'Pack 4':'Individual', e=(s==='PRO'||s==='ELITE')?(/sem estat/i.test(p.produto||'')?'Não':'Sim'):'—', c=p.cliente_id?cli(p.cliente_id):null, d=String(p.criado_em||'').slice(0,10)||finHoje(), inc=s.indexOf('MM')===0?1:(f==='Pack 4'?4:1);
+      L.push(finCalc({k:'loja-'+p.id,orig:'loja',cid:p.cliente_id,d:d,j:c?nomeDe(c):(p.cliNome||'Cliente da loja'),s:s,f:f,e:e,t:finTab(s,f,e),ac:+p.valor||0,mot:'',feitas:p.estado==='ent'?inc:0,inc:inc,pags:[{d:d,v:+p.valor||0,m:'Loja'}],nota:'Loja · '+(p.ref||'')+' · '+(p.produto||'')}));
+    });
+    return L.sort(function(a,b){ return String(b.d).localeCompare(String(a.d)); });
+  }
+  function finDespesas(){ return (FIN_ROWS||[]).filter(function(r){ return r.tipo==='despesa'; }).map(function(r){ var x=r.dados||{}; return {id:r.id,d:x.d,c:x.c||'',x:x.x||'',v:+x.v||0,n:x.n||''}; }).sort(function(a,b){ return String(b.d).localeCompare(String(a.d)); }); }
+  function eur(n){ n=Math.round((+n||0)*100)/100; return n.toLocaleString('pt-PT',{minimumFractionDigits:0,maximumFractionDigits:2})+' €'; }
+  function finD(s){ if(!s) return ''; var p=String(s).split('-'); return (+p[2])+' '+MESES_C[(+p[1])-1]; }
+  function finResumo(ano){
+    var vs=finVendas().filter(function(v){ return String(v.d).indexOf(ano)===0; }), ds=finDespesas().filter(function(x){ return String(x.d).indexOf(ano)===0; });
+    var soma=function(l,k){ return l.reduce(function(a,v){ return a+(+v[k]||0); },0); };
+    var an=vs.filter(function(v){ return String(v.s).indexOf('MM')!==0; });
+    return {vs:vs,ds:ds,fat:soma(vs,'fat'),rec:soma(vs,'pago'),fal:soma(vs,'falta'),desp:soma(ds,'v'),vend:soma(an,'inc'),feitas:soma(an,'feitas'),
+      desc:vs.reduce(function(a,v){ return a+((v.ac!=null&&v.ac!==''&&v.t!=null)?Math.max(0,v.t-(+v.ac)):0); },0),
+      jog:Object.keys(vs.reduce(function(o,v){ o[v.cid||v.j]=1; return o; },{})).length};
+  }
+  function vFinancas(){
+    finCarregar();
+    var anos={}; anos[FIN_ANO]=1; anos[String(new Date().getFullYear())]=1; (finVendas()).forEach(function(v){ anos[String(v.d).slice(0,4)]=1; });
+    var h='<div class="fin-top"><div><div class="eyebrow">Só tu vês isto</div><h1>Finanças</h1></div><div class="fin-ctl"><select class="input" id="fin-ano" aria-label="Ano">'+Object.keys(anos).sort().reverse().map(function(a){ return '<option'+(a===FIN_ANO?' selected':'')+'>'+a+'</option>'; }).join('')+'</select><button class="btn ghost small" type="button" data-fin="xls">Descarregar Excel</button></div></div>'+
+      '<div class="fin-tabs" role="tablist">'+[['painel','Painel'],['vendas','Vendas'],['despesas','Despesas'],['precos','Preços']].map(function(t){ return '<button type="button" role="tab" class="'+(FIN_ABA===t[0]?'on':'')+'" data-fin-aba="'+t[0]+'">'+t[1]+'</button>'; }).join('')+'</div>';
+    if(FIN_ERR) return '<div class="fin-wrap">'+h+'<div class="card"><strong>Não foi possível carregar as finanças.</strong><div class="sub">Confirma a rede e volta a abrir este separador.</div></div></div>';
+    if(!FIN_ROWS) return '<div class="fin-wrap">'+h+'<div class="card sub">A carregar…</div></div>';
+    return '<div class="fin-wrap">'+h+({painel:finPainel,vendas:finVendasV,despesas:finDespesasV,precos:finPrecosV})[FIN_ABA]()+'</div>';
+  }
+  function finPainel(){
+    var r=finResumo(FIN_ANO), k=function(t,v,s,cl){ return '<div class="fin-kpi'+(cl?' '+cl:'')+'"><small>'+t+'</small><b>'+v+'</b><span>'+s+'</span></div>'; };
+    var h='<div class="fin-kpis">'+k('FATURADO',eur(r.fat),'valor das vendas do ano')+k('RECEBIDO',eur(r.rec),'dinheiro que já entrou')+k('EM FALTA',eur(r.fal),'por receber dos clientes',r.fal>0?'falta':'')+k('DESPESAS',eur(r.desp),'custos lançados no ano')+k('LUCRO',eur(r.rec-r.desp),'recebido − despesas','lucro')+'</div>'+
+      '<div class="fin-kpis">'+k('JOGADORES',r.jog,'com vendas no ano')+k('ANÁLISES VENDIDAS',r.vend,'sessões compradas no ano')+k('FEITAS',r.feitas,'sessões concluídas na app')+k('POR FAZER',r.vend-r.feitas,'sessões ainda por dar')+k('DESCONTOS DADOS',eur(r.desc),'preço de tabela − cobrado')+'</div>';
+    var serv=Object.keys(FIN_NOME).map(function(s){ var x=r.vs.filter(function(v){ return v.s===s; }); return [FIN_NOME[s],x.length,x.reduce(function(a,v){ return a+v.fat; },0),x.reduce(function(a,v){ return a+v.pago; },0),x.reduce(function(a,v){ return a+v.falta; },0)]; });
+    h+='<div class="fin-g2"><section class="card"><h2>Por serviço</h2><div class="fin-sc"><table class="fin-t"><thead><tr><th>Serviço</th><th class="n">Vendas</th><th class="n">Faturado</th><th class="n">Recebido</th><th class="n">Em falta</th></tr></thead><tbody>'+serv.map(function(s){ return '<tr><td>'+s[0]+'</td><td class="n">'+s[1]+'</td><td class="n">'+eur(s[2])+'</td><td class="n">'+eur(s[3])+'</td><td class="n">'+eur(s[4])+'</td></tr>'; }).join('')+
+      '<tr class="tot"><td>Total</td><td class="n">'+r.vs.length+'</td><td class="n">'+eur(r.fat)+'</td><td class="n">'+eur(r.rec)+'</td><td class="n">'+eur(r.fal)+'</td></tr></tbody></table></div></section>';
+    var pend=[['porpagar'],['parcial'],['oferta']].map(function(p){ var e=p[0], x=r.vs.filter(function(v){ return v.est===e; }); return '<tr><td><span class="pill '+FIN_EST[e][1]+'">'+FIN_EST[e][0]+'</span></td><td class="n">'+x.length+'</td><td class="n">'+eur(e==='oferta'?x.reduce(function(a,v){ return a+(v.t||0); },0):x.reduce(function(a,v){ return a+v.falta; },0))+'</td></tr>'; }).join('');
+    var quem=r.vs.filter(function(v){ return v.falta>0; });
+    h+='<section class="card"><h2>Pagamentos pendentes</h2><table class="fin-t"><thead><tr><th>Situação</th><th class="n">Vendas</th><th class="n">Valor</th></tr></thead><tbody>'+pend+'</tbody></table><div class="sub" style="margin-top:6px">Oferta: mostra o valor de tabela oferecido.</div>'+
+      (quem.length?'<div class="fin-quem">'+quem.map(function(v){ return '<div><b>'+esc(v.j)+'</b> · '+esc(FIN_NOME[v.s]||v.s)+'<span>'+eur(v.falta)+'</span></div>'; }).join('')+'</div>':'')+'</section></div>';
+    var mx=1, mm=FIN_MES.map(function(n,i){ var p=FIN_ANO+'-'+String(i+1).padStart(2,'0'), x=r.vs.filter(function(v){ return String(v.d).indexOf(p)===0; }), f=x.reduce(function(a,v){ return a+v.fat; },0), rc=x.reduce(function(a,v){ return a+v.pago; },0), g=r.ds.filter(function(y){ return String(y.d).indexOf(p)===0; }).reduce(function(a,y){ return a+y.v; },0); mx=Math.max(mx,f); return {n:n,q:x.length,f:f,r:rc,fa:Math.max(0,f-rc),g:g}; });
+    h+='<section class="card"><h2>Mês a mês</h2><div class="fin-sc"><table class="fin-t fin-mm"><thead><tr><th>Mês</th><th class="n">Vendas</th><th style="width:30%">Faturado</th><th class="n">Recebido</th><th class="n">Em falta</th><th class="n">Despesas</th><th class="n">Lucro</th></tr></thead><tbody>'+
+      mm.map(function(m){ return '<tr><td>'+m.n+'</td><td class="n">'+m.q+'</td><td><span class="fin-bar"><i style="width:'+(m.f/mx*100)+'%"></i></span><b class="n">'+eur(m.f)+'</b></td><td class="n">'+eur(m.r)+'</td><td class="n">'+eur(m.fa)+'</td><td class="n">'+eur(m.g)+'</td><td class="n">'+eur(m.r-m.g)+'</td></tr>'; }).join('')+
+      '<tr class="tot"><td>Total</td><td class="n">'+r.vs.length+'</td><td><b class="n">'+eur(r.fat)+'</b></td><td class="n">'+eur(r.rec)+'</td><td class="n">'+eur(r.fal)+'</td><td class="n">'+eur(r.desp)+'</td><td class="n">'+eur(r.rec-r.desp)+'</td></tr></tbody></table></div></section>';
+    return h;
+  }
+  function finForm(v){
+    v=v||{};
+    var app=v.orig==='app', ops=clientes.filter(function(c){ return !/\+teste@/i.test(c.email||''); }).map(function(c){ return '<option value="'+esc(c.id)+'"'+(v.cid===c.id?' selected':'')+'>'+esc(nomeDe(c))+'</option>'; }).join('');
+    var s=v.s||'MM COMPLETO', f=v.f||'Individual', e=v.e&&v.e!=='—'?v.e:'Sim', dis=app?' disabled':'';
+    return '<section class="card" id="fin-form"><h2>'+(app?'Venda da app · '+esc(v.j):FIN_ED?'Editar venda':'Nova venda')+'</h2>'+
+      (app?'<div class="sub" style="margin:-4px 0 10px">O serviço, o preço e os pagamentos vêm da ficha do cliente (<a href="#cliente-'+esc(v.cid)+'">abrir ficha</a>). Aqui só mudas a data da venda, as estatísticas e as notas.</div>':(!FIN_ED?'<div class="sub" style="margin:-4px 0 10px">O pack de cada cliente da app entra sozinho, a partir da ficha. Aqui lanças o resto: melhores momentos, vendas antigas, clientes fora da app.</div>':''))+
+      '<div class="fin-form">'+
+      '<label>Data<input class="input" type="date" id="fv-d" value="'+esc(v.d||finHoje())+'"></label>'+
+      '<label class="w2">Jogador<select class="input" id="fv-c"'+dis+'><option value="">Outro (escreve o nome)</option>'+ops+'</select></label>'+
+      '<label id="fv-jl"'+(v.cid||app?' hidden':'')+'>Nome<input class="input" id="fv-j" value="'+esc(v.cid?'':(v.j||''))+'"></label>'+
+      '<label>Serviço<select class="input" id="fv-s"'+dis+'>'+Object.keys(FIN_NOME).map(function(k){ return '<option value="'+k+'"'+(k===s?' selected':'')+'>'+FIN_NOME[k]+'</option>'; }).join('')+'</select></label>'+
+      '<label>Formato<select class="input" id="fv-f"'+dis+'><option'+(f==='Individual'?' selected':'')+'>Individual</option><option'+(f==='Pack 4'?' selected':'')+'>Pack 4</option></select></label>'+
+      '<label>Jogo com estatísticas<select class="input" id="fv-e"><option'+(e==='Sim'?' selected':'')+'>Sim</option><option'+(e==='Não'?' selected':'')+'>Não</option></select></label>'+
+      (app?'':'<label>Preço acordado<input class="input" id="fv-a" inputmode="decimal" placeholder="vazio = tabela" value="'+(v.ac!=null&&v.ac!==''?esc(v.ac):'')+'"></label>')+
+      '<label'+(app?' class="w2"':'')+'>Motivo do preço<input class="input" id="fv-m" placeholder="Ex.: indicação −5 €" value="'+esc(v.mot||'')+'"></label>'+
+      (app||FIN_ED?'':'<label>Valor pago<input class="input" id="fv-p" inputmode="decimal" placeholder="0"></label><label>Método<select class="input" id="fv-me"><option>MB WAY</option><option>Transferência</option><option>Numerário</option></select></label>')+
+      (app?'':'<label>Análises feitas<input class="input" id="fv-k" inputmode="numeric" value="'+esc(v.feitas||0)+'"></label>')+
+      '<label class="w2">Notas<input class="input" id="fv-n" value="'+esc(v.nota||'')+'"></label></div>'+
+      '<div class="fin-calc" id="fv-calc"></div>'+
+      '<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn ink small" type="button" data-fin="guardar-venda">'+(FIN_ED?'Guardar alterações':'Guardar venda')+'</button>'+
+      (FIN_ED?'<button class="btn ghost small" type="button" data-fin="cancelar">Cancelar</button>':'')+
+      (FIN_ED&&!app?'<button class="btn ghost small" type="button" data-fin="apagar-venda" style="color:var(--bad)">'+(FIN_DEL===FIN_ED?'Confirmar: apagar esta venda':'Apagar venda')+'</button>':'')+'</div></section>';
+  }
+  function finCalcForm(){
+    var g=function(i){ return document.getElementById(i); }; if(!g('fv-s')) return;
+    var s=g('fv-s').value, f=s.indexOf('MM')===0?'Individual':g('fv-f').value, e=(s==='PRO'||s==='ELITE')?g('fv-e').value:'—', t=finTab(s,f,e);
+    var a=g('fv-a')?g('fv-a').value.trim().replace(',','.'):'', fat=a===''?t:+a, p=g('fv-p')?+(g('fv-p').value.replace(',','.')||0):0;
+    if(!g('fv-s').disabled){ g('fv-f').disabled=s.indexOf('MM')===0; } g('fv-e').disabled=!(s==='PRO'||s==='ELITE');
+    if(g('fv-jl')) g('fv-jl').hidden=!!g('fv-c').value || g('fv-c').disabled;
+    g('fv-calc').innerHTML='<span>Preço de tabela <b>'+(t==null?'—':eur(t))+'</b></span>'+(g('fv-a')?'<span>A faturar <b>'+(fat==null?'—':eur(fat))+'</b></span><span>Análises incluídas <b>'+(s.indexOf('MM')===0?1:(f==='Pack 4'?4:1))+'</b></span>'+(g('fv-p')?'<span>Em falta <b>'+(fat==null?'—':eur(Math.max(0,fat-p)))+'</b></span>':''):'');
+  }
+  function finVendasV(){
+    var vs=finVendas().filter(function(v){ return String(v.d).indexOf(FIN_ANO)===0; }), ed=FIN_ED?finVendas().filter(function(v){ return v.k===FIN_ED; })[0]:null;
+    var h=finForm(ed);
+    h+='<section class="card"><h2>Vendas de '+FIN_ANO+'</h2>'+(vs.length?'<div class="fin-sc"><table class="fin-t fin-v"><thead><tr><th>Data</th><th>Jogador</th><th>Serviço</th><th class="n">Tabela</th><th class="n">A faturar</th><th>Análises</th><th class="n">Pago</th><th class="n">Em falta</th><th>Pagamento</th><th></th></tr></thead><tbody>'+
+      vs.map(function(v){
+        var tag=v.orig==='app'?' <span class="fin-tag">FICHA</span>':v.orig==='loja'?' <span class="fin-tag">LOJA</span>':'';
+        var r='<tr><td>'+finD(v.d)+'</td><td><b>'+esc(v.j)+'</b>'+tag+(v.nota?'<div class="sub">'+esc(v.nota)+'</div>':'')+'</td><td>'+esc(FIN_NOME[v.s]||v.s)+'<div class="sub">'+esc(v.f)+(v.e!=='—'?' · '+(v.e==='Sim'?'com':'sem')+' estatísticas':'')+'</div></td><td class="n">'+(v.t==null?'—':eur(v.t))+'</td><td class="n"><b>'+eur(v.fat)+'</b>'+(v.mot?'<div class="sub">'+esc(v.mot)+'</div>':'')+'</td>'+
+          '<td>'+(v.feitas||0)+'/'+v.inc+(v.porFazer?'<div class="sub">'+v.porFazer+' por fazer</div>':' ✓')+'</td><td class="n">'+eur(v.pago)+(v.pags.length?'<div class="sub">'+v.pags.map(function(p){ return finD(p.d)+' · '+esc(p.m||'')+' · '+eur(p.v); }).join('<br>')+'</div>':'')+'</td><td class="n">'+eur(v.falta)+'</td><td><span class="pill '+FIN_EST[v.est][1]+'">'+FIN_EST[v.est][0]+'</span></td>'+
+          '<td class="fin-acoes">'+(v.orig!=='loja'&&v.falta>0?'<button class="btn ghost small" type="button" data-fin="pag" data-k="'+esc(v.k)+'">+ Pagamento</button>':'')+(v.orig!=='loja'?'<button class="btn ghost small" type="button" data-fin="editar" data-k="'+esc(v.k)+'">Editar</button>':'<a class="btn ghost small" href="#loja">Loja</a>')+'</td></tr>';
+        if(FIN_PAG===v.k) r+='<tr class="fin-pagrow"><td colspan="10"><div class="fin-pagf"><label>Valor<input class="input" id="fp-v" inputmode="decimal" value="'+esc(v.falta)+'"></label><label>Data<input class="input" type="date" id="fp-d" value="'+finHoje()+'"></label><label>Método<select class="input" id="fp-m"><option>MB WAY</option><option>Transferência</option><option>Numerário</option></select></label><button class="btn ink small" type="button" data-fin="guardar-pag" data-k="'+esc(v.k)+'">Registar pagamento</button><button class="btn ghost small" type="button" data-fin="cancelar-pag">Cancelar</button></div>'+(v.orig==='app'?'<div class="sub">Fica também na ficha do cliente e ele recebe um aviso "Pagamento confirmado".</div>':'')+'</td></tr>';
+        return r;
+      }).join('')+'</tbody></table></div>':'<div class="sub">Ainda sem vendas em '+FIN_ANO+'.</div>')+'</section>';
+    return h;
+  }
+  function finDespesasV(){
+    var ds=finDespesas().filter(function(x){ return String(x.d).indexOf(FIN_ANO)===0; });
+    return '<section class="card"><h2>Nova despesa</h2><div class="fin-form"><label>Data<input class="input" type="date" id="fd-d" value="'+finHoje()+'"></label><label>Categoria<select class="input" id="fd-c"><option>Software</option><option>Equipamento</option><option>Publicidade</option><option>Deslocações</option><option>Formação</option><option>Outros</option></select></label><label class="w2">Descrição<input class="input" id="fd-x" placeholder="Ex.: programa de edição, 1 mês"></label><label>Valor<input class="input" id="fd-v" inputmode="decimal"></label><label class="w2">Notas<input class="input" id="fd-n"></label></div><div style="margin-top:10px"><button class="btn ink small" type="button" data-fin="guardar-desp">Guardar despesa</button></div></section>'+
+      '<section class="card"><h2>Despesas de '+FIN_ANO+'</h2>'+(ds.length?'<div class="fin-sc"><table class="fin-t"><thead><tr><th>Data</th><th>Categoria</th><th>Descrição</th><th class="n">Valor</th><th></th></tr></thead><tbody>'+ds.map(function(x){ return '<tr><td>'+finD(x.d)+'</td><td>'+esc(x.c)+'</td><td>'+esc(x.x)+(x.n?'<div class="sub">'+esc(x.n)+'</div>':'')+'</td><td class="n">'+eur(x.v)+'</td><td class="fin-acoes"><button class="btn ghost small" type="button" data-fin="apagar-desp" data-id="'+esc(x.id)+'" style="color:var(--bad)">'+(FIN_DEL===x.id?'Confirmar':'Apagar')+'</button></td></tr>'; }).join('')+
+      '<tr class="tot"><td colspan="3">Total</td><td class="n">'+eur(ds.reduce(function(a,x){ return a+x.v; },0))+'</td><td></td></tr></tbody></table></div>':'<div class="sub">Ainda sem despesas em '+FIN_ANO+'. Ao lançares uma, o lucro do Painel atualiza logo.</div>')+'</section>';
+  }
+  function finPrecosV(){
+    var l=finPrecos();
+    return '<section class="card"><h2>Tabela de preços</h2><div class="sub" style="margin:-4px 0 10px">Igual à folha Preços do Excel (16 de outubro de 2026). Mudar um preço aqui vale para as vendas novas; as antigas ficam com o preço com que foram vendidas.</div><div class="fin-sc"><table class="fin-t"><thead><tr><th>Serviço</th><th>Formato</th><th>Estatísticas</th><th>Duração</th><th class="n">Preço</th><th class="n">Por sessão</th><th class="n">Poupança no pack</th></tr></thead><tbody>'+
+      l.map(function(p,i){ var ind=p[1]==='Pack 4'?l.filter(function(q){ return q[0]===p[0]&&q[1]==='Individual'&&q[2]===p[2]; })[0]:null; return '<tr><td>'+esc(FIN_NOME[p[0]]||p[0])+'</td><td>'+esc(p[1])+'</td><td>'+esc(p[2])+'</td><td>'+esc(p[3])+'</td><td class="n"><input class="input fin-preco" data-i="'+i+'" inputmode="decimal" value="'+esc(p[4])+'" aria-label="Preço '+esc(FIN_NOME[p[0]]||p[0])+' '+esc(p[1])+'"></td><td class="n">'+eur(p[1]==='Pack 4'?p[4]/4:p[4])+'</td><td class="n">'+(ind?eur(ind[4]*4-p[4]):'')+'</td></tr>'; }).join('')+
+      '</tbody></table></div><div class="row" style="gap:8px;margin-top:10px"><button class="btn ink small" type="button" data-fin="guardar-precos">Guardar preços</button></div></section>'+
+      '<section class="card"><h2>Descontos e extras</h2><div class="sub" style="margin:-4px 0 10px">Lança-se à mão em «Preço acordado».</div><table class="fin-t"><tbody>'+FIN_EXTRAS.map(function(x){ return '<tr><td>'+esc(x[0])+'<div class="sub">'+esc(x[2])+'</div></td><td class="n">'+esc(x[1])+'</td></tr>'; }).join('')+'</tbody></table></section>';
+  }
+  function finXls(){
+    var go=function(){
+      var X=window.XLSX, wb=X.utils.book_new(), r=finResumo(FIN_ANO), vs=finVendas(), ds=finDespesas();
+      var painel=[['FieldIQ · Painel financeiro',''],['Ano',+FIN_ANO],[],['Faturado',r.fat],['Recebido',r.rec],['Em falta',r.fal],['Despesas',r.desp],['Lucro',r.rec-r.desp],[],['Jogadores',r.jog],['Análises vendidas',r.vend],['Feitas',r.feitas],['Por fazer',r.vend-r.feitas],['Descontos dados',r.desc],[],['Mês','Vendas','Faturado','Recebido','Em falta','Despesas','Lucro']];
+      FIN_MES.forEach(function(n,i){ var p=FIN_ANO+'-'+String(i+1).padStart(2,'0'), x=r.vs.filter(function(v){ return String(v.d).indexOf(p)===0; }), f=x.reduce(function(a,v){ return a+v.fat; },0), rc=x.reduce(function(a,v){ return a+v.pago; },0), g=r.ds.filter(function(y){ return String(y.d).indexOf(p)===0; }).reduce(function(a,y){ return a+y.v; },0); painel.push([n,x.length,f,rc,Math.max(0,f-rc),g,rc-g]); });
+      X.utils.book_append_sheet(wb,X.utils.aoa_to_sheet(painel),'Painel');
+      X.utils.book_append_sheet(wb,X.utils.aoa_to_sheet([['Data','Jogador','Serviço','Formato','Jogo com estatísticas','Preço tabela','Preço acordado','A faturar','Motivo do preço','Análises incluídas','Análises feitas','Por fazer','Valor pago','Em falta','Pagamento','Datas e métodos','Origem','Notas']].concat(vs.map(function(v){ return [v.d,v.j,v.s,v.f,v.e,v.t,(v.ac!=null&&v.ac!=='')?+v.ac:'',v.fat,v.mot,v.inc,v.feitas,v.porFazer,v.pago,v.falta,FIN_EST[v.est][0],v.pags.map(function(p){ return p.d+' '+p.m+' '+p.v+'€'; }).join('; '),{app:'Ficha do cliente',man:'Lançada à mão',loja:'Loja'}[v.orig],v.nota]; }))),'Vendas');
+      X.utils.book_append_sheet(wb,X.utils.aoa_to_sheet([['Serviço','Formato','Jogo com estatísticas','Duração','Preço']].concat(finPrecos().map(function(p){ return p.slice(); }))),'Preços');
+      X.utils.book_append_sheet(wb,X.utils.aoa_to_sheet([['Jogador','Telefone','Email','Vendas','Faturado','Em falta']].concat(clientes.filter(function(c){ return !/\+teste@/i.test(c.email||''); }).map(function(c){ var x=vs.filter(function(v){ return v.cid===c.id; }); return [nomeDe(c),c.tel||'',c.email||'',x.length,x.reduce(function(a,v){ return a+v.fat; },0),x.reduce(function(a,v){ return a+v.falta; },0)]; }))),'Clientes');
+      X.utils.book_append_sheet(wb,X.utils.aoa_to_sheet([['Data','Categoria','Descrição','Valor','Notas']].concat(ds.map(function(x){ return [x.d,x.c,x.x,x.v,x.n]; }))),'Despesas');
+      X.writeFile(wb,'FieldIQ_Controlo_Financeiro_'+finHoje()+'.xlsx');
+    };
+    if(window.XLSX) return go();
+    toast('A preparar o Excel…');
+    var s=document.createElement('script'); s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'; s.onload=go; s.onerror=function(){ toast('Não foi possível preparar o Excel. Confirma a rede.'); }; document.head.appendChild(s);
+  }
+  V.addEventListener('input', function(e){ if(e.target.closest('#fin-form')) finCalcForm(); });
+  V.addEventListener('change', function(e){
+    if(e.target.id==='fin-ano'){ FIN_ANO=e.target.value; render(); return; }
+    if(e.target.closest('#fin-form')) finCalcForm();
+  });
+  V.addEventListener('click', function(e){
+    var b=e.target.closest('[data-fin],[data-fin-aba]'); if(!b) return;
+    e.stopPropagation();
+    if(b.dataset.finAba){ FIN_ABA=b.dataset.finAba; FIN_ED=null; FIN_PAG=null; FIN_DEL=null; render(); return; }
+    var a=b.dataset.fin, g=function(i){ return document.getElementById(i); }, num=function(i){ var x=g(i); return x?+(String(x.value).trim().replace(',','.')||0):0; };
+    if(a==='xls'){ finXls(); return; }
+    if(a==='cancelar'){ FIN_ED=null; FIN_DEL=null; render(); return; }
+    if(a==='editar'){ FIN_ED=b.dataset.k; FIN_PAG=null; FIN_DEL=null; render(); var f=g('fin-form'); if(f) f.scrollIntoView({behavior:'smooth',block:'start'}); return; }
+    if(a==='pag'){ FIN_PAG=b.dataset.k; render(); var v0=g('fp-v'); if(v0) v0.focus(); return; }
+    if(a==='cancelar-pag'){ FIN_PAG=null; render(); return; }
+    if(a==='guardar-pag'){
+      var k=b.dataset.k, val=num('fp-v'), dd=g('fp-d').value||finHoje(), me=g('fp-m').value; if(!(val>0)){ toast('Escreve o valor.'); return; }
+      var v=finVendas().filter(function(x){ return x.k===k; })[0]; if(!v) return;
+      if(v.orig==='app'){ var c=cli(v.cid); if(!c) return; var p=dd.split('-'); (c.pagamentos=c.pagamentos||[]).push({d:(+p[2])+' '+MESES_C[(+p[1])-1],_data:dd,v:val,m:me}); avisarMov(c,'Pagamento confirmado ✓','Recebemos '+eur(val)+' por '+me+'. Obrigado!','./#pack','pag-'+Date.now()); }
+      else { var row=FIN_ROWS.filter(function(r){ return r.id===v.id; })[0]; if(!row) return; row.dados.pags=(row.dados.pags||[]).concat([{d:dd,v:val,m:me}]); finGravar(row); }
+      FIN_PAG=null; toast('Pagamento de '+eur(val)+' registado.'); render(); return;
+    }
+    if(a==='guardar-venda'){
+      var ed=FIN_ED?finVendas().filter(function(x){ return x.k===FIN_ED; })[0]:null;
+      if(ed&&ed.orig==='app'){
+        var mr=finMeta(ed.cid)||{tipo:'cliente',dados:{cid:ed.cid}};
+        mr.dados.d=g('fv-d').value||ed.d; mr.dados.e=(ed.s==='PRO'||ed.s==='ELITE')?g('fv-e').value:'—'; mr.dados.mot=g('fv-m').value.trim(); mr.dados.nota=g('fv-n').value.trim();
+        finGravar(mr); FIN_ED=null; toast('Venda atualizada.'); render(); return;
+      }
+      var s=g('fv-s').value, f=s.indexOf('MM')===0?'Individual':g('fv-f').value, e2=(s==='PRO'||s==='ELITE')?g('fv-e').value:'—', cid=g('fv-c').value||null, nome=cid?'':g('fv-j').value.trim();
+      if(!cid&&!nome){ toast('Escolhe o jogador ou escreve o nome.'); return; }
+      var ac=g('fv-a').value.trim(), dados={d:g('fv-d').value||finHoje(),cid:cid,j:cid?nomeDe(cli(cid)):nome,s:s,f:f,e:e2,t:finTab(s,f,e2),ac:ac===''?null:+ac.replace(',','.'),mot:g('fv-m').value.trim(),feitas:Math.max(0,parseInt(g('fv-k').value,10)||0),nota:g('fv-n').value.trim()};
+      if(ed){ var r0=FIN_ROWS.filter(function(r){ return r.id===ed.id; })[0]; dados.pags=(r0&&r0.dados.pags)||[]; if(r0&&r0.dados.t!=null&&r0.dados.s===s&&r0.dados.f===f&&r0.dados.e===e2) dados.t=r0.dados.t; finGravar({id:ed.id,tipo:'venda',dados:dados}); }
+      else { var pv=num('fv-p'); dados.pags=pv>0?[{d:dados.d,v:pv,m:g('fv-me').value}]:[]; finGravar({tipo:'venda',dados:dados}); }
+      FIN_ED=null; toast(ed?'Venda atualizada.':'Venda guardada.'); render(); return;
+    }
+    if(a==='apagar-venda'){ if(FIN_DEL!==FIN_ED){ FIN_DEL=FIN_ED; render(); return; } var ve=finVendas().filter(function(x){ return x.k===FIN_ED; })[0]; if(ve&&ve.id) finApagar(ve.id); FIN_ED=null; FIN_DEL=null; toast('Venda apagada.'); render(); return; }
+    if(a==='guardar-desp'){ var vv=num('fd-v'); if(!(vv>0)){ toast('Escreve o valor.'); return; } finGravar({tipo:'despesa',dados:{d:g('fd-d').value||finHoje(),c:g('fd-c').value,x:g('fd-x').value.trim(),v:vv,n:g('fd-n').value.trim()}}); toast('Despesa guardada.'); render(); return; }
+    if(a==='apagar-desp'){ var id=b.dataset.id; if(FIN_DEL!==id){ FIN_DEL=id; render(); return; } finApagar(id); FIN_DEL=null; toast('Despesa apagada.'); render(); return; }
+    if(a==='guardar-precos'){
+      var l=finPrecos().map(function(p){ return p.slice(); }), bad=false;
+      V.querySelectorAll('.fin-preco').forEach(function(i){ var x=+String(i.value).replace(',','.'); if(!(x>=0)) bad=true; else l[+i.dataset.i][4]=x; });
+      if(bad){ toast('Há um preço que não é um número.'); return; }
+      var pr=(FIN_ROWS||[]).filter(function(x){ return x.tipo==='precos'; })[0]||{tipo:'precos',dados:{}}; pr.dados={lista:l,em:finHoje()}; finGravar(pr); toast('Preços guardados.'); render(); return;
+    }
+  }, true);
   // ===== Agenda: marcações das sessões (o jogador propõe → aceitar ou contraproposta). Não passa pelas Dúvidas. =====
   var AG_INI=null, AG_DRAG=null, AG_DIAS=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
   function mcEstado(v){ return (window.FiqMarc && v) ? FiqMarc.estado(v.mc||[]) : null; }
@@ -1123,13 +1387,14 @@ details.an[open] > summary{border-bottom:1px solid var(--line)}
     else if(h.indexOf('cliente-')===0 && cli(h.slice(8))){ html=vCliente(cli(h.slice(8))); tab='clientes'; }
     else if(h==='duvidas'){ if(!window.__agRedir && logado && clientes.length){ window.__agRedir=1; if(!porResponder().length && mcPend().length){ location.hash='agenda'; return; } } html=vDuvidas(); }
     else if(h==='agenda') html=vAgenda();
+    else if(h==='financas') html=vFinancas();
     else if(h.indexOf('conversa-')===0 && conversas[+h.slice(9)]){ html=vConversa(+h.slice(9)); tab='duvidas'; }
     else if(h==='novo') html=vNovo();
     else if(h==='loja') html=vLoja();
     else if(h.indexOf('convite-')===0 && cli(h.slice(8))){ html=vConvite(cli(h.slice(8))); tab='clientes'; }
     else { html=vPainel(); tab='painel'; h='painel'; }
     var mesma=(h===vistaAnterior), sc=V.scrollTop;
-    V.innerHTML=html; V.scrollTop=mesma?sc:0; if(window.FiqQuadro) FiqQuadro.montar(V);
+    V.innerHTML=html; V.scrollTop=mesma?sc:0; if(window.FiqQuadro) FiqQuadro.montar(V); if(h==='financas') finCalcForm();
     if(!mesma){ V.style.animation='none'; void V.offsetWidth; V.style.animation=''; }
     vistaAnterior=h;
     var tabs=document.getElementById('tabs'); tabs.hidden=(h==='login');
@@ -1420,6 +1685,9 @@ details.an[open] > summary{border-bottom:1px solid var(--line)}
         return Promise.all(tarefas);
       });
     }
+    window.__fiqFinLer = function(){ return SB.from('financas').select('*').order('criado_em', {ascending: true}).then(function(r){ if (r.error) throw r.error; return r.data || []; }); };
+    window.__fiqFinGravar = function(row){ return SB.from('financas').upsert({id: row.id, tipo: row.tipo, dados: row.dados}).then(function(r){ if (r.error) throw r.error; }); };
+    window.__fiqFinApagar = function(id){ return SB.from('financas').delete().eq('id', id).then(function(r){ if (r.error) throw r.error; }); };
     window.__fiqGravar = function(){
       if (!REAL) return;
       clearTimeout(tGrav);
@@ -1642,7 +1910,7 @@ details.an[open] > summary{border-bottom:1px solid var(--line)}
     };
     window.__fiqGSair = function(){
       if (canal){ SB.removeChannel(canal); canal = null; }
-      REAL = null; logado = false;
+      REAL = null; logado = false; FIN_ROWS = null; finCarregar.a = 0;
       // termina a sessão neste aparelho mesmo sem rede (nunca fica preso)
       function limpa(){ try { Object.keys(localStorage).forEach(function(k){ if (/^sb-.*-auth-token/.test(k)) localStorage.removeItem(k); }); } catch(e){} }
       var feito = SB.auth.signOut({scope: 'local'}).catch(function(){});
