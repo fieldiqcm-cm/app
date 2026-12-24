@@ -737,6 +737,101 @@
      }
     ]
    }
+  },
+  {
+   "semana": "2027-01-04",
+   "tema": "Decisão · jogar de primeira ou controlar",
+   "segundos": 3,
+   "pergunta": "O passe do A vai chegar-te. Deves jogar *de primeira* ou *controlar*?",
+   "quadro": [
+    {
+     "t": "adv",
+     "x": 118,
+     "y": 62
+    },
+    {
+     "t": "adv",
+     "x": 176,
+     "y": 40
+    },
+    {
+     "t": "adv",
+     "x": 256,
+     "y": 96
+    },
+    {
+     "t": "adv",
+     "x": 172,
+     "y": 118
+    },
+    {
+     "t": "colega",
+     "n": "B",
+     "x": 206,
+     "y": 74
+    },
+    {
+     "t": "colega",
+     "n": "A",
+     "x": 64,
+     "y": 142,
+     "bola": true
+    },
+    {
+     "t": "tu",
+     "x": 148,
+     "y": 108
+    }
+   ],
+   "opcoes": [
+    "De primeira",
+    "Controlar"
+   ],
+   "certa": "De primeira",
+   "resposta": {
+    "titulo": "Era *de primeira*.",
+    "certo": "Boa! Com um adversário colado nas costas, não havia tempo para controlar.",
+    "errado": "Quase. O adversário estava colado nas tuas costas: ao controlar, perdias a bola. O B estava livre à frente.",
+    "explica": "Antes de a bola chegar, vê onde está a pressão e quem está livre. Se não tens tempo e há um colega livre, joga de primeira; se tens espaço, controla orientado.",
+    "setas": [
+     [
+      72,
+      138,
+      140,
+      112
+     ],
+     [
+      156,
+      102,
+      198,
+      78
+     ]
+    ],
+    "aneis": [
+     [
+      206,
+      74
+     ],
+     [
+      172,
+      118
+     ]
+    ],
+    "etiquetas": [
+     {
+      "x": 206,
+      "y": 54,
+      "txt": "LIVRE",
+      "cor": "ouro"
+     },
+     {
+      "x": 206,
+      "y": 142,
+      "txt": "PRESSÃO",
+      "cor": "vermelho"
+     }
+    ]
+   }
   }
  ]
 }
