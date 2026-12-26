@@ -570,8 +570,32 @@ details.an[open] > summary{border-bottom:1px solid var(--line)}
     h+=lista('Por confirmar',tratar)+lista('Em curso',curso)+lista('Entregues e cancelados',fim);
     if(!PEDIDOS.length) h+='<div class="card" style="text-align:center;color:var(--muted)">Ainda não há pedidos da loja.</div>';
     h+='<p class="note" style="margin:6px 0 0">O jogador paga por MB WAY ou transferência e põe a referência do pedido na descrição. Confirma no banco antes de carregar em “Confirmar pagamento”.</p>';
+    h+=exLojaHtml();
     return h;
   }
+  // vídeos de exemplo que os jogadores veem na loja (um por formato de melhores momentos)
+  var EX_EST=null, EX_PROG={};
+  function exLojaHtml(){
+    if(!window.__fiqExEstado) return '';
+    if(EX_EST===null){ EX_EST=false; window.__fiqExEstado().then(function(r){ EX_EST=r||{}; if(location.hash==='#loja') render(); },function(){ EX_EST={}; if(location.hash==='#loja') render(); }); }
+    var nomes={e:['Essencial','1_Essencial_exemplo.mp4'],c:['Completo','2_Completo_exemplo.mp4'],p:['Época','3_Epoca_exemplo.mp4']};
+    var h='<h2>Vídeos de exemplo na loja</h2><div class="card"><p class="note" style="margin:0 0 10px">Os jogadores tocam no ▶ de cada formato e veem este vídeo. Só quem tem sessão iniciada na app os consegue ver. Ficheiros em <b>15. FieldIQ_Como_Funciona › 4. Exemplos Melhores Momentos</b>.</p>';
+    ['e','c','p'].forEach(function(f){
+      var st=EX_EST&&EX_EST[f], pr=EX_PROG[f];
+      var est=pr!=null?'A carregar… '+pr+'%':EX_EST===false?'A verificar…':st?'✓ Na loja · '+(st.tamanho/1048576).toFixed(1).replace('.',',')+' MB':'Por carregar';
+      h+='<div class="gd-row" style="align-items:center;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line)"><div><b>'+nomes[f][0]+'</b><div class="ds" style="font-size:12px;color:var(--muted)">'+est+' · '+nomes[f][1]+'</div></div>'+
+        '<label class="btn ghost small" style="cursor:pointer">'+(st?'Trocar':'Carregar')+'<input type="file" accept="video/mp4,video/*" data-exup="'+f+'" hidden></label></div>';
+    });
+    return h+'</div>';
+  }
+  document.addEventListener('change', function(e){
+    var i=e.target; if(!i.dataset||!i.dataset.exup||!i.files||!i.files[0]) return;
+    var f=i.dataset.exup, file=i.files[0]; i.value='';
+    EX_PROG[f]=0; render();
+    window.__fiqExUp(f, file, function(n){ EX_PROG[f]=n; var el=document.querySelector('[data-exup="'+f+'"]'); if(el){ var d=el.closest('.gd-row').querySelector('.ds'); if(d) d.textContent='A carregar… '+n+'%'; } }).then(function(){
+      delete EX_PROG[f]; EX_EST=null; toast('Vídeo de exemplo na loja.'); render();
+    },function(err){ delete EX_PROG[f]; render(); toast('Não foi possível carregar: '+(err&&err.message||'erro')); });
+  });
   function pedHtml(p){
     var c=p.cliente_id?cli(p.cliente_id):null, nome=c?nomeDe(c):(p.cliNome||'Jogador'), e=PED_EST[p.estado]||['',''], sg=PED_SEG[p.estado];
     var h='<div class="card ped-g"><div class="pg-top"><span class="pg-ic">'+(p.tipo==='video'?'▶':'▤')+'</span><div style="flex:1;min-width:0"><div class="nm">'+esc(nome)+' · '+esc(p.produto)+'</div><div class="ds">'+esc(p.ref)+' · '+dataCurta(p.criado_em)+'</div></div><div class="pg-v"><b>'+eurP(p.valor)+'</b><span class="pe '+e[1]+'">'+e[0]+'</span></div></div>';
@@ -1811,6 +1835,25 @@ details.an[open] > summary{border-bottom:1px solid var(--line)}
           capaDoVideo(file).then(function(b){ return enviaCapa(fim.key, b); });
           if (antigo && antigo !== fim.key) apiV('del', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({key: antigo})}).catch(function(){});
         });
+      }).catch(function(e){
+        if (ini) apiV('up/abort', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({key: ini.key, uploadId: ini.uploadId})}).catch(function(){});
+        throw e;
+      });
+    };
+    window.__fiqExEstado = function(){ return apiV('ex/estado'); };
+    window.__fiqExUp = function(f, file, prog){
+      var ini;
+      return apiV('ex/start', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({f: f, tipo: file.type || 'video/mp4', tamanho: file.size})}).then(function(r){
+        ini = r; var n = Math.max(1, Math.ceil(file.size / PARTE)), partes = [], k = 0;
+        function proxima(){
+          if (k >= n) return apiV('up/end', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({key: ini.key, uploadId: ini.uploadId, parts: partes})});
+          var pedaco = file.slice(k * PARTE, Math.min(file.size, (k + 1) * PARTE)), num = k + 1;
+          return apiV('up/part?key=' + encodeURIComponent(ini.key) + '&uploadId=' + encodeURIComponent(ini.uploadId) + '&n=' + num, {method: 'PUT', body: pedaco}).then(function(p){ partes.push({partNumber: p.partNumber, etag: p.etag}); k++; prog(Math.round(k / n * 100)); return proxima(); });
+        }
+        prog(1); return proxima();
+      }).then(function(fim){
+        setTimeout(lerUso, 1500);
+        return capaDoVideo(file).then(function(b){ return enviaCapa(fim.key, b); });
       }).catch(function(e){
         if (ini) apiV('up/abort', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({key: ini.key, uploadId: ini.uploadId})}).catch(function(){});
         throw e;

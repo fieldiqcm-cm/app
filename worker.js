@@ -1,5 +1,6 @@
 // FieldIQ · servidor da app (Cloudflare Worker)
 // - Tudo o que não é /api/* são os ficheiros da app (index.html, gestao.html, …).
+// - /api/v/exemplo: vídeos de exemplo dos formatos de melhores momentos (loja), só com sessão iniciada.
 // - /api/v/* trata dos vídeos das análises guardados no R2 (bucket "fieldiq-videos"):
 //     · só a conta de gestão carrega e apaga vídeos;
 //     · cada jogador só recebe links para os vídeos das análises dele (a regra vem da base de dados, RLS);
@@ -14,6 +15,7 @@ const GESTOR = "fieldiqcm@gmail.com";
 const VALIDADE = 6 * 3600; // segundos
 // Para nunca pagar nada: o R2 é grátis até 10 GB. Não deixamos passar dos 9,5 GB.
 const LIMITE = 9.5 * 1024 * 1024 * 1024;
+const EXF = ["e", "c", "p"]; // vídeos de exemplo da loja: Essencial, Completo, Época
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function json(o, s = 200) {
@@ -119,10 +121,36 @@ async function api(req, env, url) {
     return json({ url: `/api/v/s/${encodeURIComponent(key)}?e=${exp}&s=${await assinar(env, key, exp)}`, capa, ate: exp });
   }
 
+  // ----- vídeos de exemplo da loja (Essencial / Completo / Época): qualquer jogador com sessão pode ver -----
+  if (p === "/api/v/exemplo" && req.method === "POST") {
+    const { f } = await req.json().catch(() => ({}));
+    if (!EXF.includes(f)) return json({ erro: "formato inválido" }, 400);
+    const key = `videos/_exemplos/${f}.mp4`, o = await env.VIDEOS.head(key);
+    if (!o) return json({ erro: "sem vídeo" }, 404);
+    const exp = Math.floor(Date.now() / 1000) + VALIDADE, ck = capaDe(key);
+    const capa = (await env.VIDEOS.head(ck)) ? `/api/v/s/${encodeURIComponent(ck)}?e=${exp}&s=${await assinar(env, ck, exp)}` : null;
+    return json({ url: `/api/v/s/${encodeURIComponent(key)}?e=${exp}&s=${await assinar(env, key, exp)}&v=${encodeURIComponent(o.etag)}`, capa, ate: exp });
+  }
+
   // ----- daqui para baixo, só a conta de gestão -----
   if (!eGestor(u)) return json({ erro: "sem permissão" }, 403);
 
   if (p === "/api/v/uso" && req.method === "GET") return json({ usado: await usado(env), limite: LIMITE });
+  if (p === "/api/v/ex/estado" && req.method === "GET") {
+    const r = {};
+    for (const f of EXF) { const o = await env.VIDEOS.head(`videos/_exemplos/${f}.mp4`); r[f] = o ? { tamanho: o.size, em: o.uploaded } : null; }
+    return json(r);
+  }
+  if (p === "/api/v/ex/start" && req.method === "POST") {
+    const { f, tipo, tamanho } = await req.json().catch(() => ({}));
+    if (!EXF.includes(f)) return json({ erro: "formato inválido" }, 400);
+    const key = `videos/_exemplos/${f}.mp4`, h = await env.VIDEOS.head(key);
+    const livre = LIMITE - (await usado(env)) + (h ? h.size : 0);
+    if (+tamanho > livre) return json({ erro: "espaço grátis cheio" }, 413);
+    if (+tamanho > 60 * 1024 * 1024) return json({ erro: "vídeo de exemplo grande demais (máx. 60 MB)" }, 413);
+    const m = await env.VIDEOS.createMultipartUpload(key, { httpMetadata: { contentType: tipo && /^video\//.test(tipo) ? tipo : "video/mp4" } });
+    return json({ key, uploadId: m.uploadId });
+  }
   if (p === "/api/v/up/start" && req.method === "POST") {
     const { analise_id, tipo, nome, tamanho, substitui } = await req.json().catch(() => ({}));
     if (!UUID.test(analise_id || "")) return json({ erro: "análise inválida" }, 400);
