@@ -2,7 +2,7 @@
    Sempre que mudares ficheiros da app, aumenta a VERSAO (ex.: 'fieldiq-v92').
    Estratégia: tenta sempre a rede primeiro (as alterações aparecem logo);
    sem rede, usa a cópia guardada (a app abre na mesma). */
-const VERSAO = 'fieldiq-v104';
+const VERSAO = 'fieldiq-v105';
 const BASE = [
   './',
   './index.html',
@@ -37,6 +37,8 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
+  // vídeos (pedidos por partes) e servidor: direto à rede, sem cache
+  if (/\.(mp4|webm|mov)$/i.test(new URL(req.url).pathname) || new URL(req.url).pathname.startsWith('/api/')) return;
   e.respondWith(
     (req.mode === 'navigate' || /\.(html|json|js|webmanifest)(\?|$)/.test(new URL(req.url).pathname) ? fetch(req.url, {cache: 'no-cache', credentials: 'same-origin'}) : fetch(req))
       .then((res) => {

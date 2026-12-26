@@ -3556,6 +3556,8 @@ nav.tabs a{position:relative}
           return fetch('/api/v/exemplo', {method: 'POST', headers: {'Content-Type': 'application/json', Authorization: 'Bearer ' + tk}, body: JSON.stringify({f: f})});
         }).then(function(x){ if (!x.ok) throw new Error('erro ' + x.status); return x.json(); }).then(function(j){
           var o = location.origin; return {url: o + j.url, capa: j.capa ? o + j.capa : null};
+        }).catch(function(){
+          var o = location.origin; return {url: o + '/assets/exemplos/' + f + '.mp4', capa: o + '/assets/exemplos/' + f + '.jpg'};
         });
       },
       precos: function(){ return cli ? SB.from('clientes').select('precos').eq('id', cli.id).maybeSingle().then(okL).then(function(d){ return d ? d.precos : null; }) : Promise.resolve(null); },

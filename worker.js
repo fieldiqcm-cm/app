@@ -126,7 +126,8 @@ async function api(req, env, url) {
     const { f } = await req.json().catch(() => ({}));
     if (!EXF.includes(f)) return json({ erro: "formato inválido" }, 400);
     const key = `videos/_exemplos/${f}.mp4`, o = await env.VIDEOS.head(key);
-    if (!o) return json({ erro: "sem vídeo" }, 404);
+    // sem vídeo carregado na gestão: usa o exemplo que vem com a app (assets/exemplos)
+    if (!o) return json({ url: `/assets/exemplos/${f}.mp4`, capa: `/assets/exemplos/${f}.jpg`, base: true });
     const exp = Math.floor(Date.now() / 1000) + VALIDADE, ck = capaDe(key);
     const capa = (await env.VIDEOS.head(ck)) ? `/api/v/s/${encodeURIComponent(ck)}?e=${exp}&s=${await assinar(env, ck, exp)}` : null;
     return json({ url: `/api/v/s/${encodeURIComponent(key)}?e=${exp}&s=${await assinar(env, key, exp)}&v=${encodeURIComponent(o.etag)}`, capa, ate: exp });

@@ -570,7 +570,6 @@ details.an[open] > summary{border-bottom:1px solid var(--line)}
     h+=lista('Por confirmar',tratar)+lista('Em curso',curso)+lista('Entregues e cancelados',fim);
     if(!PEDIDOS.length) h+='<div class="card" style="text-align:center;color:var(--muted)">Ainda não há pedidos da loja.</div>';
     h+='<p class="note" style="margin:6px 0 0">O jogador paga por MB WAY ou transferência e põe a referência do pedido na descrição. Confirma no banco antes de carregar em “Confirmar pagamento”.</p>';
-    h+=exLojaHtml();
     return h;
   }
   // vídeos de exemplo que os jogadores veem na loja (um por formato de melhores momentos)
@@ -579,10 +578,10 @@ details.an[open] > summary{border-bottom:1px solid var(--line)}
     if(!window.__fiqExEstado) return '';
     if(EX_EST===null){ EX_EST=false; window.__fiqExEstado().then(function(r){ EX_EST=r||{}; if(location.hash==='#loja') render(); },function(){ EX_EST={}; if(location.hash==='#loja') render(); }); }
     var nomes={e:['Essencial','1_Essencial_exemplo.mp4'],c:['Completo','2_Completo_exemplo.mp4'],p:['Época','3_Epoca_exemplo.mp4']};
-    var h='<h2>Vídeos de exemplo na loja</h2><div class="card"><p class="note" style="margin:0 0 10px">Os jogadores tocam no ▶ de cada formato e veem este vídeo. Só quem tem sessão iniciada na app os consegue ver. Ficheiros em <b>15. FieldIQ_Como_Funciona › 4. Exemplos Melhores Momentos</b>.</p>';
+    var h='<h2>Vídeos de exemplo na loja</h2><div class="card"><p class="note" style="margin:0 0 10px">Os jogadores tocam no ▶ de cada formato e veem este vídeo. Já vêm com a app os exemplos do Gil; só precisas de carregar aqui se quiseres trocar por outro vídeo. Ficheiros em <b>15. FieldIQ_Como_Funciona › 4. Exemplos Melhores Momentos</b>.</p>';
     ['e','c','p'].forEach(function(f){
       var st=EX_EST&&EX_EST[f], pr=EX_PROG[f];
-      var est=pr!=null?'A carregar… '+pr+'%':EX_EST===false?'A verificar…':st?'✓ Na loja · '+(st.tamanho/1048576).toFixed(1).replace('.',',')+' MB':'Por carregar';
+      var est=pr!=null?'A carregar… '+pr+'%':EX_EST===false?'A verificar…':st?'✓ Vídeo próprio · '+(st.tamanho/1048576).toFixed(1).replace('.',',')+' MB':'Exemplo do Gil (vem com a app)';
       h+='<div class="gd-row" style="align-items:center;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line)"><div><b>'+nomes[f][0]+'</b><div class="ds" style="font-size:12px;color:var(--muted)">'+est+' · '+nomes[f][1]+'</div></div>'+
         '<label class="btn ghost small" style="cursor:pointer">'+(st?'Trocar':'Carregar')+'<input type="file" accept="video/mp4,video/*" data-exup="'+f+'" hidden></label></div>';
     });
