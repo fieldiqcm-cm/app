@@ -150,6 +150,10 @@ label.l{font-size:12px;font-weight:800;color:var(--muted);letter-spacing:.6px}
 .msg .sb{display:block;font-size:10px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;margin-bottom:4px;opacity:.75}
 .msg.cli2{align-self:flex-start;background:var(--field);border:1px solid var(--line);border-bottom-left-radius:4px}
 .msg.eu{align-self:flex-end;background:var(--ink);color:var(--on-ink);border-bottom-right-radius:4px}
+/* nova: sessão ou melhores momentos */
+.nova-esc{display:flex;flex-direction:column;gap:8px;background:var(--warn-bg);border:1.5px solid var(--cobre);border-radius:14px;padding:12px 14px;margin-bottom:10px;font-weight:800}
+.nova-esc .btn{width:auto}
+.pill.p-mm{background:var(--ok-bg);color:var(--ok)}
 /* finanças */
 .fin-wrap{grid-column:1 / -1;display:flex;flex-direction:column;gap:14px;min-width:0}
 .fin-top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px}
@@ -210,6 +214,14 @@ label.l{font-size:12px;font-weight:800;color:var(--muted);letter-spacing:.6px}
 .ag-ev.marc{background:var(--ink);color:var(--on-ink)}
 .ag-ev.prop{background:var(--warn-bg);border:2px dashed var(--warn);color:var(--fg)}
 .ag-ev.esp{background:var(--card);border:2px dashed var(--cobre);color:var(--cobre)}
+.ag-ev.eu{background:var(--cobre);color:var(--on-cobre)}
+.ag-ev.mm{background:var(--ok-bg);border:2px solid var(--ok);color:var(--fg)}
+.ag-leg i.eu{background:var(--cobre)}.ag-leg i.mm{background:var(--ok-bg);border:2px solid var(--ok)}
+.ag-it em.eu{color:var(--cobre)}.ag-it em.mm{color:var(--ok)}
+button.ag-it{width:100%;background:none;border:0;border-top:1px solid var(--line);font:inherit;text-align:left;cursor:pointer;color:inherit}
+.ag-novos{display:flex;gap:6px;flex-wrap:wrap;width:100%;order:3}.ag-novos .btn{width:auto}
+.ag-tipo{display:flex;flex-wrap:wrap}.ag-tipo button{flex:1 1 auto}
+.ag-chk{display:flex;gap:8px;align-items:center;font-size:14px;font-weight:700}.ag-chk input{width:20px;height:20px;accent-color:var(--cobre)}
 .ag-leg{display:flex;flex-wrap:wrap;gap:12px;padding:10px 12px;border-top:1px solid var(--line);font-size:12px;color:var(--dim)}
 .ag-leg i{display:inline-block;width:13px;height:13px;border-radius:4px;vertical-align:-2px;margin-right:6px}
 .ag-leg i.marc{background:var(--ink)}.ag-leg i.prop{background:var(--warn-bg);border:2px dashed var(--warn)}.ag-leg i.esp{border:2px dashed var(--cobre)}
@@ -612,7 +624,8 @@ details.an[open] > summary{border-bottom:1px solid var(--line)}
   }
   function ePack(c){ return c.formato==='Pack 4'; }
   // a 1.ª sessão gratuita (comercial) fica à parte: não conta nas sessões nem no nível
-  function anPagas(c){ return c.analises.filter(function(a){ return !a.gratis; }); }
+  function anPagas(c){ return c.analises.filter(function(a){ return !a.gratis && !a.mm; }); }
+  var NOVA_MENU=null;
   function temGratis(c){ return c.analises.some(function(a){ return a.gratis; }); }
   function valor(c){ return ePack(c) ? c.preco : c.analises.reduce(function(t,a){ return t+(+a.preco||0); },0); }
   function pago(c){ return ePack(c) ? c.pagamentos.reduce(function(a,p){ return a+p.v; },0) : c.analises.reduce(function(t,a){ return t+(+a.pago||0); },0); }
@@ -783,13 +796,15 @@ details.an[open] > summary{border-bottom:1px solid var(--line)}
     var an='<details class="dica"><summary>Antes de colar o link do YouTube</summary><ol><li>Visibilidade: <strong>Não listado</strong>.</li><li>Em Mais opções: <strong>Permitir incorporação</strong> ligado.</li><li>Comentários desligados.</li><li>Canal com o nome da marca, nunca o teu.</li></ol></details>';
     c.analises.forEach(function(a,i){
       var pronto=temVideo(a)&&(a.pdfNome||a.pdf);
-      an+='<details class="an" data-anid="'+esc(a.id)+'"'+((a.estado!=='Concluída'||ANABERTA[c.id+'|'+a.id])?' open':'')+'><summary class="between"><span style="min-width:0"><span style="font-weight:800;display:block">'+esc(a.nome||a.jogo||'Nova análise')+(a.gratis?' <span class="pill p-grat">Gratuita</span>':'')+'</span><span class="sub" style="font-weight:600">'+esc([(ePack(c)||a.gratis)?'':(a.nivel||''),a.jogo,a.data].filter(Boolean).join(' · '))+(!ePack(c)&&a.preco>0&&!(a.pago>=a.preco)?' · <span style="color:var(--bad);font-weight:800">por pagar</span>':'')+'</span></span><span class="an-dir">'+atvIcons(c,a)+selo(a)+'<span class="pill '+(a.estado==='Concluída'?'p-ok':(pronto?'p-soft':'p-warn'))+'">'+a.estado+'</span><button class="an-lixo" type="button" data-apagar="'+i+'" aria-label="Apagar '+esc(a.nome||'esta sessão')+'" title="Apagar sessão"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg></button></span></summary><div class="an-corpo">'+
+      an+='<details class="an" data-anid="'+esc(a.id)+'"'+((a.estado!=='Concluída'||ANABERTA[c.id+'|'+a.id])?' open':'')+'><summary class="between"><span style="min-width:0"><span style="font-weight:800;display:block">'+esc(a.nome||a.jogo||'Nova análise')+(a.gratis?' <span class="pill p-grat">Gratuita</span>':'')+(a.mm?' <span class="pill p-mm">Melhores momentos</span>':'')+'</span><span class="sub" style="font-weight:600">'+esc([(ePack(c)||a.gratis||a.mm)?'':(a.nivel||''),a.jogo,a.data].filter(Boolean).join(' · '))+(!ePack(c)&&a.preco>0&&!(a.pago>=a.preco)?' · <span style="color:var(--bad);font-weight:800">por pagar</span>':'')+'</span></span><span class="an-dir">'+atvIcons(c,a)+selo(a)+'<span class="pill '+(a.estado==='Concluída'?'p-ok':(pronto?'p-soft':'p-warn'))+'">'+a.estado+'</span><button class="an-lixo" type="button" data-apagar="'+i+'" aria-label="Apagar '+esc(a.nome||'esta sessão')+'" title="Apagar sessão"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg></button></span></summary><div class="an-corpo">'+
         (APAGAR===c.id+'|'+a.id
           ? '<div class="del-conf" role="alert"><span>Apagar <strong>'+esc(a.nome||'esta sessão')+'</strong>'+(a.jogo?' ('+esc(a.jogo)+')':'')+'? Sai a sessão toda: notas, links e PDF. Não dá para desfazer.</span><div class="gd-row"><button class="btn ghost small" type="button" data-apagar-nao="1">Cancelar</button><button class="btn small del-sim" type="button" data-apagar-sim="'+i+'">Apagar sessão</button></div></div>'
           : '')+atvBox(c,a)+(a.pedido?'<div class="dica" style="background:var(--warn-bg);border-color:var(--warn)"><strong>Pedido do jogador</strong>'+(a.pedido.link?'<br>Vídeo do jogo: <a href="'+esc(a.pedido.link)+'" target="_blank" rel="noopener">'+esc(a.pedido.link)+'</a>':'')+(a.pedido.nota?'<br>Nota: '+esc(a.pedido.nota):'')+'</div>':'')+
-        '<div class="campo"><label class="l" for="nm-'+i+'">Nome da análise</label><input class="input" id="nm-'+i+'" value="'+esc(a.nome||'')+'" placeholder="Ex.: Sessão 4 · Diogo Costa"></div>'+
+        '<div class="campo"><label class="l" for="nm-'+i+'">'+(a.mm?'Nome do vídeo':'Nome da análise')+'</label><input class="input" id="nm-'+i+'" value="'+esc(a.nome||'')+'" placeholder="Ex.: Sessão 4 · Diogo Costa"></div>'+
         '<div class="grid2"><div class="campo"><label class="l" for="jg-'+i+'">Jogo</label><input class="input" id="jg-'+i+'" value="'+esc(a.jogo||'')+'" placeholder="Ex.: vs. Atlético B"></div><div class="campo"><label class="l" for="dt-'+i+'">Data do jogo</label><input class="input" id="dt-'+i+'" value="'+esc(a.data||'')+'" placeholder="Ex.: 9 nov"></div></div>'+
-        (a.gratis
+        (a.mm
+          ? '<div class="it"><span><strong>Vídeo de melhores momentos</strong> · à parte das sessões de análise: não conta no pack nem nas sessões. O valor lança-se em Finanças → Vendas.</span></div>'
+          : a.gratis
           ? '<div class="it"><span><strong>Sessão gratuita</strong> · 1.ª sessão comercial, à parte. Não conta '+(ePack(c)?'no pack de 4':'nas sessões')+' nem nos pagamentos.</span></div>'
           : ePack(c)
           ? '<div class="it"><span>Faz parte do <strong>pack de 4 · '+c.pack+'</strong></span></div>'
@@ -800,7 +815,7 @@ details.an[open] > summary{border-bottom:1px solid var(--line)}
         videoCampo(c,a,i)+
         campoLink('yt',i,a.yt,(a.vk?'Ou, em vez do vídeo carregado, um link':'Ou um link')+' · YouTube ou Google Drive','https://drive.google.com/… ou https://youtu.be/…')+
         campoLink('dl',i,a.dl,'Descarregar vídeo · link transfer.it, WeTransfer ou Drive','https://transfer.it/…')+
-        pdfCampo(c,a,i)+
+        (a.mm?'':pdfCampo(c,a,i)+
         '<div class="it nt-aviso"><span>Notas da carta desta sessão: separador <strong>Pontos a avaliar</strong>.</span><button class="btn ghost small" type="button" data-atrsel="'+i+'" style="flex:none">Pôr notas</button></div>'+
         '<div class="campo"><label class="l" for="ate-'+i+'">Link para descarregar o vídeo válido até (opcional)</label><input class="input" type="date" id="ate-'+i+'" value="'+esc(a.ate||'')+'"></div>'+
         '<div class="mo-box"><div class="between"><span class="l" style="margin:0">Momentos do jogo · tempo no vídeo da sessão (opcional)</span></div>'+
@@ -812,10 +827,11 @@ details.an[open] > summary{border-bottom:1px solid var(--line)}
             '<input class="input mo-d" placeholder="Uma frase, como no relatório (opcional)" aria-label="Nota" value="'+esc(mo.d||'')+'">'+
           '</div>'; }).join('')+
           '<button class="btn ghost small" type="button" data-moadd="'+i+'" style="align-self:flex-start">＋ Momento</button>'+
-          '<div class="sub" style="margin:0">Escreve o minuto e o segundo em que o lance começa no vídeo da sessão (ex.: 5:30 ou 5,30). O jogador toca e o vídeo salta para lá.</div></div>'+
+          '<div class="sub" style="margin:0">Escreve o minuto e o segundo em que o lance começa no vídeo da sessão (ex.: 5:30 ou 5,30). O jogador toca e o vídeo salta para lá.</div></div>')+
+        (a.mm?'<div class="campo"><label class="l" for="ate-'+i+'">Link para descarregar o vídeo válido até (opcional)</label><input class="input" type="date" id="ate-'+i+'" value="'+esc(a.ate||'')+'"></div>':'')+
         '<div class="gd-row"><button class="btn ghost small" type="button" data-guardar="'+i+'" data-so="1">Guardar</button><button class="btn ink small" type="button" data-guardar="'+i+'"><span>Guardar e avisar<span class="gd-cli">&nbsp;o cliente</span></span></button></div></div></details>';
     });
-    h+=card('sec-analises','Análises','<span class="row" style="gap:6px">'+(temGratis(c)?'':'<button class="btn ghost small" type="button" data-acao="nova-gratis" title="1.ª sessão comercial, gratuita: não conta nas sessões">+ Sessão gratuita</button>')+'<button class="btn ghost small" type="button" data-acao="nova-analise">+ Nova</button></span>',an);
+    h+=card('sec-analises','Análises','<span class="row" style="gap:6px">'+(temGratis(c)?'':'<button class="btn ghost small" type="button" data-acao="nova-gratis" title="1.ª sessão comercial, gratuita: não conta nas sessões">+ Sessão gratuita</button>')+'<button class="btn ghost small" type="button" data-acao="nova-menu" aria-expanded="'+(NOVA_MENU===c.id)+'">+ Nova</button></span>',(NOVA_MENU===c.id?'<div class="nova-esc"><span>O que queres acrescentar?</span><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn ink small" type="button" data-acao="nova-analise">Sessão de análise</button><button class="btn ink small" type="button" data-acao="nova-mm">Vídeo de melhores momentos</button><button class="btn ghost small" type="button" data-acao="nova-cancel">Cancelar</button></div></div>':'')+an);
     // sessões + pagamento
     var sp='', psv=proxSessao(c), psl=psv?(function(d){ return new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,16); })(new Date(psv)):'';
     sp+=mcBox(c);
@@ -831,7 +847,7 @@ details.an[open] > summary{border-bottom:1px solid var(--line)}
         (falta(c)>0?'<form id="f-pag" class="row" style="flex-wrap:wrap;gap:8px"><label class="l" for="pag-v" style="position:absolute;left:-9999px">Valor recebido</label><input class="input" id="pag-v" type="number" min="1" value="'+falta(c)+'" style="flex:1;min-width:90px"><label class="l" for="pag-m" style="position:absolute;left:-9999px">Método</label><select class="input" id="pag-m" style="flex:1;min-width:120px"><option>MB WAY</option><option>Multibanco</option><option>Numerário</option><option>Transferência</option></select><button class="btn cobre" type="submit">Registar pagamento</button></form>':'');
     } else {
       sp+='<div class="sub">Sessões individuais: cada sessão tem o seu nível, valor e pagamento. Toca numa sessão para a alterar.</div>'+
-        '<div class="ses-tab">'+(c.analises.length?c.analises.map(function(a,i){ var pg=a.gratis?['Gratuita','p-grat']:a.pagoInfo==='Oferta'?['Oferta','p-soft']:(a.pago>=a.preco&&a.preco>0?['Paga','p-ok']:['Por pagar','p-bad']);
+        '<div class="ses-tab">'+(c.analises.length?c.analises.map(function(a,i){ if(a.mm) return ''; var pg=a.gratis?['Gratuita','p-grat']:a.pagoInfo==='Oferta'?['Oferta','p-soft']:(a.pago>=a.preco&&a.preco>0?['Paga','p-ok']:['Por pagar','p-bad']);
           return '<button type="button" class="ses-row" data-abrir-an="'+i+'"><span class="ses-n">'+esc(a.nome||('Sessão '+(c.analises.length-i)))+'<small>'+esc([a.jogo,a.data].filter(Boolean).join(' · '))+'</small></span><span class="pill p-ink">'+(a.nivel||'—')+'</span><span class="ses-v">'+(+a.preco||0)+' €</span><span class="pill '+pg[1]+'">'+pg[0]+'</span></button>'; }).join(''):'<div class="sub">Ainda sem sessões.</div>')+'</div>'+
         '<div class="sep"></div><div class="between" style="font-variant-numeric:tabular-nums"><span>Total <strong>'+valor(c)+' €</strong></span><span>Pago <strong>'+pago(c)+' €</strong></span><span>Falta <strong>'+falta(c)+' €</strong></span></div>';
     }
@@ -899,7 +915,7 @@ details.an[open] > summary{border-bottom:1px solid var(--line)}
     if(REAL_G && (!window.__fiqFinLer || !logado)) return; // na app publicada nunca usa os exemplos
     finCarregar.a=1;
     var p=window.__fiqFinLer?window.__fiqFinLer():Promise.resolve((function(){ try{ return JSON.parse(localStorage.getItem('fiq-demo-financas')||'null'); }catch(e){ return null; } })()||finDemo());
-    p.then(function(l){ FIN_ROWS=l||[]; FIN_ERR=false; if(location.hash==='#financas') render(); }).catch(function(e){ console.error(e); FIN_ERR=true; finCarregar.a=0; if(location.hash==='#financas') render(); });
+    p.then(function(l){ FIN_ROWS=l||[]; FIN_ERR=false; if(location.hash==='#financas'||location.hash==='#agenda') render(); }).catch(function(e){ console.error(e); FIN_ERR=true; finCarregar.a=0; if(location.hash==='#financas') render(); });
   }
   function finSalvarDemo(){ if(!window.__fiqFinGravar) try{ localStorage.setItem('fiq-demo-financas',JSON.stringify(FIN_ROWS)); }catch(e){} }
   function finGravar(row){
@@ -1138,6 +1154,11 @@ details.an[open] > summary{border-bottom:1px solid var(--line)}
       if(d && !isNaN(d) && d>ag) ev.push({c:c,t:'marc',dt:d});
       if(est && est.o.a!=='aceite' && est.data && est.data>ag) ev.push({c:c,t:est.deJogador?'prop':'esp',dt:est.data,o:est.o});
     });
+    // agenda do analista: só para ele, e vídeos de melhores momentos
+    (FIN_ROWS||[]).filter(function(r){ return r.tipo==='agenda'; }).forEach(function(r){
+      var x=r.dados||{}, d=window.FiqMarc?FiqMarc.data({d:x.d,h:x.h}):null; if(!d) return;
+      ev.push({c:x.cid?cli(x.cid):null,t:x.k==='mm'?'mm':'eu',dt:d,id:r.id,row:r,tit:x.tit||'',dur:+x.dur||60});
+    });
     return ev.sort(function(x,y){ return x.dt-y.dt; });
   }
   function agSeg(x){ var y=new Date(x); y.setHours(0,0,0,0); y.setDate(y.getDate()-((y.getDay()+6)%7)); return y; }
@@ -1150,7 +1171,9 @@ details.an[open] > summary{border-bottom:1px solid var(--line)}
     return '<div class="mc-box"><span class="mc-t">'+(est.o.a==='contra'?'O jogador propõe outra data':'Pedido de marcação')+'</span><div class="mc-q">'+esc(FiqMarc.quando(est.o))+'</div>'+nota+
       '<div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn ink small" type="button" data-ag-ok="'+esc(c.id)+'">Aceitar</button><button class="btn ghost small" type="button" data-ag-mud="'+esc(c.id)+'">Mudar hora</button><a class="btn ghost small" href="#agenda">Abrir agenda</a></div></div>';
   }
+  function agNome(e){ return e.t==='eu'?(e.tit||'Só para mim'):e.t==='mm'?'Melhores momentos · '+(e.c?nomeDe(e.c):'—'):nomeDe(e.c); }
   function vAgenda(){
+    finCarregar();
     if(!AG_INI){ AG_INI=agSeg(new Date()); var p0=mcPend()[0]; if(p0){ var s0=agSeg(mcEstado(p0).data); if(s0-AG_INI<=21*864e5) AG_INI=s0; } }
     var ag=new Date(), ds=[], evs=agEventos(), h0=8, h1=23;
     for(var i=0;i<7;i++){ var x=new Date(AG_INI); x.setDate(x.getDate()+i); ds.push(x); }
@@ -1158,16 +1181,18 @@ details.an[open] > summary{border-bottom:1px solid var(--line)}
     var semana=evs.filter(function(e){ return e.dt>=AG_INI && e.dt<fim; });
     semana.forEach(function(e){ h0=Math.min(h0,e.dt.getHours()); h1=Math.max(h1,e.dt.getHours()+1); });
     var pend=mcPend();
-    var h='<div class="ag-top"><div><div class="eyebrow">'+(pend.length?pend.length+(pend.length===1?' proposta por responder':' propostas por responder'):'Sessões marcadas')+'</div><h1>Agenda</h1></div>'+
+    var h='<div class="ag-top"><div><div class="eyebrow">'+(pend.length?pend.length+(pend.length===1?' proposta por responder':' propostas por responder'):'A tua agenda')+'</div><h1>Agenda</h1></div>'+
+      '<div class="ag-novos"><button class="btn ink small" type="button" data-ag-novo="cli">+ Com cliente</button><button class="btn ghost small" type="button" data-ag-novo="mm">+ Melhores momentos</button><button class="btn ghost small" type="button" data-ag-novo="eu">+ Só para mim</button></div>'+
       '<div class="ag-ctl"><button class="btn ghost small" type="button" data-ag-nav="-1" aria-label="Semana anterior">‹</button><span class="ag-mes">'+ds[0].getDate()+(ds[0].getMonth()!==ds[6].getMonth()?' '+MESES_C[ds[0].getMonth()]:'')+' – '+ds[6].getDate()+' '+MESES_C[ds[6].getMonth()]+' '+ds[6].getFullYear()+'</span><button class="btn ghost small" type="button" data-ag-nav="1" aria-label="Semana seguinte">›</button><button class="btn ghost small" type="button" data-ag-nav="0">Hoje</button></div></div>';
     // painel lateral
     var pn='<div class="ag-pn"><div class="card ag-box"><h2>Propostas por responder</h2>'+(pend.length?pend.map(function(v){ var e=mcEstado(v), c=cli(v.cli);
         return '<div class="ag-pr"><small>'+esc(nomeDe(c))+(e.o.a==='contra'?' propõe outra data':' propõe')+'</small><div class="ag-q">'+esc(FiqMarc.quando(e.o))+'</div>'+(e.o.n?'<div class="ag-n">'+esc(e.o.n)+'</div>':'')+
           '<div class="row" style="gap:6px"><button class="btn ink small" type="button" data-ag-ok="'+esc(c.id)+'">Aceitar</button><button class="btn ghost small" type="button" data-ag-mud="'+esc(c.id)+'">Mudar hora</button></div></div>';
       }).join(''):'<div class="sub" style="margin:0">Nada por responder. Quando um jogador propuser uma data, aparece aqui.</div>')+'</div>'+
-      '<div class="card ag-box"><h2>Próximas sessões</h2>'+(evs.filter(function(e){ return e.t!=='prop'; }).map(function(e){
-        return '<a class="ag-it" href="#cliente-'+esc(e.c.id)+'"><span><b>'+esc(nomeDe(e.c))+'</b><span>'+esc(FiqMarc.quando({d:FiqMarc.iso(e.dt),h:FiqMarc.hm(e.dt)}))+'</span></span><em class="'+e.t+'">'+(e.t==='marc'?'✓ Marcada':'À espera do jogador')+'</em></a>';
-      }).join('')||'<div class="sub" style="margin:0">Ainda sem sessões marcadas.</div>')+'</div></div>';
+      '<div class="card ag-box"><h2>Próximos</h2>'+(evs.filter(function(e){ return e.t!=='prop' && e.dt>ag; }).slice(0,12).map(function(e){
+        var em={marc:'✓ Sessão',esp:'À espera do jogador',eu:'Só para mim',mm:'Melhores momentos'}[e.t];
+        return (e.row?'<button type="button" class="ag-it" data-ag-id="'+esc(e.id)+'">':'<a class="ag-it" href="#cliente-'+esc(e.c.id)+'">')+'<span><b>'+esc(e.t==='mm'?(e.c?nomeDe(e.c):'—'):agNome(e))+'</b><span>'+esc(FiqMarc.quando({d:FiqMarc.iso(e.dt),h:FiqMarc.hm(e.dt)}))+'</span></span><em class="'+e.t+'">'+em+'</em>'+(e.row?'</button>':'</a>');
+      }).join('')||'<div class="sub" style="margin:0">Nada marcado.</div>')+'</div></div>';
     // calendário
     var g='<div class="ag-wk"><div class="ag-hd"></div>'+ds.map(function(x){ return '<div class="ag-hd'+(x.toDateString()===ag.toDateString()?' hj':'')+'">'+AG_DIAS[x.getDay()]+'<b>'+x.getDate()+'</b></div>'; }).join('');
     for(var hr=h0;hr<h1;hr++){
@@ -1176,12 +1201,13 @@ details.an[open] > summary{border-bottom:1px solid var(--line)}
         var passou=new Date(x.getFullYear(),x.getMonth(),x.getDate(),hr+1)<ag;
         var cel=semana.filter(function(e){ return e.dt.toDateString()===x.toDateString() && e.dt.getHours()===hr; });
         g+='<div class="ag-cel'+(passou?' passou':'')+'" data-ag-d="'+di+'" data-ag-h="'+hr+'">'+cel.map(function(e,k){
-          return '<button type="button" class="ag-ev '+e.t+'" draggable="true" data-ag-ev="'+esc(e.c.id)+'" data-ag-t="'+e.t+'" style="top:'+(2+e.dt.getMinutes()/60*46)+'px;'+(cel.length>1?'left:'+(3+k*50/cel.length)+'%;':'')+'"><b>'+esc(nomeDe(e.c))+'</b>'+agHM(e.dt)+' · '+({marc:'Marcada',prop:'Proposta',esp:'À espera'})[e.t]+'</button>';
+          var alt=e.row?Math.max(22,e.dur/60*46-4):0;
+          return '<button type="button" class="ag-ev '+e.t+'" draggable="true" '+(e.row?'data-ag-id="'+esc(e.id)+'"':'data-ag-ev="'+esc(e.c.id)+'"')+' data-ag-t="'+e.t+'" style="top:'+(2+e.dt.getMinutes()/60*46)+'px;'+(alt?'height:'+alt+'px;min-height:0;':'')+(cel.length>1?'left:'+(3+k*50/cel.length)+'%;':'')+'"><b>'+esc(agNome(e))+'</b>'+agHM(e.dt)+' · '+({marc:'Sessão',prop:'Proposta',esp:'À espera',eu:'Só para mim',mm:'Vídeo'})[e.t]+'</button>';
         }).join('')+'</div>';
       });
     }
     g+='</div>';
-    var leg='<div class="ag-leg"><span><i class="marc"></i>Sessão marcada</span><span><i class="prop"></i>Proposta do jogador</span><span><i class="esp"></i>A tua proposta, à espera do jogador</span><span class="ag-dica">Toca numa hora vazia para marcar · arrasta uma sessão para mudar a hora</span></div>';
+    var leg='<div class="ag-leg"><span><i class="marc"></i>Sessão marcada</span><span><i class="prop"></i>Proposta do jogador</span><span><i class="esp"></i>A tua proposta, à espera do jogador</span><span><i class="mm"></i>Vídeo de melhores momentos</span><span><i class="eu"></i>Só para mim</span><span class="ag-dica">Toca numa hora vazia para marcar · arrasta para mudar a hora</span></div>';
     return h+'<div class="ag-grid"><section class="card ag-cal" aria-label="Semana"><div class="ag-sc">'+g+'</div>'+leg+'</section>'+pn+'</div>';
   }
   // janela por cima (marcar / mudar hora)
@@ -1210,21 +1236,49 @@ details.an[open] > summary{border-bottom:1px solid var(--line)}
     mcEnviar(cid,'aceite',{d:est.o.d,h:est.o.h}); guardarPS(c,est.data.toISOString());
     toast('Sessão com '+nomeDe(c)+' marcada para '+FiqMarc.quando(est.o)+'. Recebe um aviso.'); render();
   }
-  function agMarcar(dia, hr){
+  function agMarcar(dia, hr, tipo, row){
+    tipo=tipo||'cli'; var x=row?(row.dados||{}):{};
     var lista=clientes.slice().sort(function(a,b){ return String(nomeDe(a)).localeCompare(String(nomeDe(b)),'pt'); });
-    if(!lista.length){ toast('Ainda não tens clientes.'); return; }
-    agDlg('<h3>Marcar sessão</h3><label class="ag-sel"><span>Jogador</span><select class="input" id="ag-cli">'+lista.map(function(c){ return '<option value="'+esc(c.id)+'">'+esc(nomeDe(c))+'</option>'; }).join('')+'</select></label>'+
-      FiqMarc.formHTML({d:FiqMarc.iso(dia),h:String(hr).padStart(2,'0')+':00'},'Ex.: traz o vídeo do último jogo')+
-      '<div class="row" style="gap:8px"><button class="btn ink small" style="flex:1">Marcar e avisar</button><button class="btn ghost small" type="button" data-ag-x>Cancelar</button></div>', function(f){
-        var fo=FiqMarc.lerForm(f); if(!fo||fo.erro){ toast(fo?fo.erro:'Escolhe o dia e a hora.'); return false; }
+    if(tipo!=='eu' && !lista.length){ toast('Ainda não tens clientes.'); return; }
+    var dd=row?x.d:FiqMarc.iso(dia), hh=row?x.h:String(hr).padStart(2,'0')+':00', dur=+x.dur||60;
+    var seg=row?'':'<div class="seg ag-tipo" role="group" aria-label="Tipo">'+[['cli','Sessão com cliente'],['mm','Melhores momentos'],['eu','Só para mim']].map(function(t){ return '<button type="button" data-ag-tipo="'+t[0]+'" aria-pressed="'+(t[0]===tipo)+'">'+t[1]+'</button>'; }).join('')+'</div>';
+    var html='<h3>'+(row?(tipo==='eu'?'A tua marcação':'Vídeo de melhores momentos'):'Marcar')+'</h3>'+seg+
+      (tipo!=='eu'?'<label class="ag-sel"><span>Jogador</span><select class="input" id="ag-cli">'+lista.map(function(c){ return '<option value="'+esc(c.id)+'"'+(x.cid===c.id?' selected':'')+'>'+esc(nomeDe(c))+'</option>'; }).join('')+'</select></label>'
+        :'<label class="ag-sel"><span>O quê</span><input class="input" id="ag-tit" maxlength="80" placeholder="Ex.: treino, reunião, editar vídeos" value="'+esc(x.tit||'')+'"></label>')+
+      FiqMarc.formHTML({d:dd,h:hh}, tipo==='cli'?'Ex.: traz o vídeo do último jogo':tipo==='mm'?'Ex.: jogos de dezembro':'Nota só para ti')+
+      (tipo!=='cli'?'<label class="ag-sel"><span>Duração</span><select class="input" id="ag-dur">'+[[30,'30 min'],[60,'1 h'],[90,'1 h 30'],[120,'2 h'],[180,'3 h']].map(function(o){ return '<option value="'+o[0]+'"'+(o[0]===dur?' selected':'')+'>'+o[1]+'</option>'; }).join('')+'</select></label>':'')+
+      (tipo==='mm'?'<label class="ag-chk"><input type="checkbox" id="ag-av"'+(x.av===false?'':' checked')+'> Avisar o jogador do dia de entrega do vídeo</label>':'')+
+      '<p class="sub" style="margin:0">'+(tipo==='cli'?'O jogador recebe um aviso com o dia e a hora (como numa proposta aceite).':tipo==='eu'?'Só tu vês. O jogador não recebe nada.':'Fica na tua agenda. Se escolheres avisar, o jogador recebe o dia previsto da entrega.')+'</p>'+
+      '<div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn ink small" style="flex:1">'+(tipo==='cli'?'Marcar e avisar':'Guardar')+'</button>'+(row?'<button class="btn ghost small" type="button" data-ag-del style="color:var(--bad)">Apagar</button>':'')+'<button class="btn ghost small" type="button" data-ag-x>Cancelar</button></div>';
+    agDlg(html, function(f){
+      var fo=FiqMarc.lerForm(f); if(!fo||fo.erro){ toast(fo?fo.erro:'Escolhe o dia e a hora.'); return false; }
+      if(tipo==='cli'){
         var c=cli(f.querySelector('#ag-cli').value); if(!c) return false;
         guardarPS(c,FiqMarc.data(fo).toISOString()); mcEnviar(c.id,'aceite',fo);
-        toast('Sessão com '+nomeDe(c)+' marcada. Recebe um aviso.'); render();
-      });
+        toast('Sessão com '+nomeDe(c)+' marcada. Recebe um aviso.'); render(); return;
+      }
+      var dados={k:tipo,d:fo.d,h:fo.h,dur:+f.querySelector('#ag-dur').value||60,n:fo.n||''};
+      if(tipo==='eu'){ dados.tit=f.querySelector('#ag-tit').value.trim()||'Só para mim'; }
+      else { dados.cid=f.querySelector('#ag-cli').value; dados.av=!!f.querySelector('#ag-av').checked; }
+      var r2=row||{tipo:'agenda'}; r2.dados=dados; finGravar(r2);
+      if(tipo==='mm' && dados.av){ var cm=cli(dados.cid); if(cm) avisarMov(cm,'Vídeo de melhores momentos','Entrega prevista: '+FiqMarc.quando(fo)+'.','./#analises','mm-'+Date.now()); }
+      toast(tipo==='eu'?'Guardado na tua agenda.':(dados.av?'Vídeo marcado. O jogador recebe um aviso.':'Vídeo marcado na tua agenda.')); render();
+    });
+    var f=document.getElementById('ag-dlg');
+    f.querySelectorAll('[data-ag-tipo]').forEach(function(bt){ bt.onclick=function(){ var fo=f.querySelector('.mc-d'), fh=f.querySelector('.mc-h'); var dn=fo&&fo.value?FiqMarc.data({d:fo.value,h:'00:00'}):dia; agMarcar(dn||dia, fh&&fh.value?+fh.value.slice(0,2):hr, bt.dataset.agTipo); }; });
+    var del=f.querySelector('[data-ag-del]'); if(del) del.onclick=function(){ if(!del.dataset.ok){ del.dataset.ok=1; del.textContent='Confirmar: apagar'; return; } finApagar(row.id); document.getElementById('ag-ov').hidden=true; toast('Apagado da agenda.'); render(); };
+  }
+  function agMover(id, d0){
+    var r=(FIN_ROWS||[]).filter(function(x){ return x.id===id; })[0]; if(!r) return;
+    var x=r.dados; x.d=FiqMarc.iso(d0); x.h=FiqMarc.hm(d0); finGravar(r);
+    if(x.k==='mm' && x.av && x.cid){ var c=cli(x.cid); if(c) avisarMov(c,'Vídeo de melhores momentos','Nova data prevista de entrega: '+FiqMarc.quando({d:x.d,h:x.h})+'.','./#analises','mm-'+Date.now()); }
+    toast('Mudado para '+FiqMarc.quando({d:x.d,h:x.h})+'.'); render();
   }
   V.addEventListener('click', function(e){
     var t=e.target, b;
     if((b=t.closest('[data-ag-nav]'))){ var n=+b.dataset.agNav; if(!n) AG_INI=agSeg(new Date()); else { AG_INI=new Date(AG_INI); AG_INI.setDate(AG_INI.getDate()+7*n); } render(); }
+    else if((b=t.closest('[data-ag-novo]'))){ var dn=new Date(), hn=Math.min(22,Math.max(9,dn.getHours()+1)); if(dn.getHours()>=22) dn.setDate(dn.getDate()+1); agMarcar(dn,hn,b.dataset.agNovo); }
+    else if((b=t.closest('[data-ag-id]'))){ var rw=(FIN_ROWS||[]).filter(function(x){ return x.id===b.dataset.agId; })[0]; if(rw) agMarcar(null,0,rw.dados.k==='mm'?'mm':'eu',rw); }
     else if((b=t.closest('[data-ag-ok]'))) agAceitar(b.dataset.agOk);
     else if((b=t.closest('[data-ag-mud]'))) agMudar(b.dataset.agMud);
     else if((b=t.closest('[data-ag-ev]'))){
@@ -1240,9 +1294,9 @@ details.an[open] > summary{border-bottom:1px solid var(--line)}
     else return;
     e.stopPropagation();
   }, true);
-  V.addEventListener('dragstart', function(e){ var b=e.target.closest && e.target.closest('.ag-ev'); if(!b) return; AG_DRAG=b.dataset.agEv; try{ e.dataTransfer.setData('text/plain',AG_DRAG); }catch(x){} });
+  V.addEventListener('dragstart', function(e){ var b=e.target.closest && e.target.closest('.ag-ev'); if(!b) return; AG_DRAG=b.dataset.agId?'row:'+b.dataset.agId:b.dataset.agEv; try{ e.dataTransfer.setData('text/plain',AG_DRAG); }catch(x){} });
   V.addEventListener('dragover', function(e){ var c=e.target.closest && e.target.closest('.ag-cel'); if(!c||!AG_DRAG||c.classList.contains('passou')) return; e.preventDefault(); V.querySelectorAll('.ag-cel.alvo').forEach(function(x){ x.classList.remove('alvo'); }); c.classList.add('alvo'); });
-  V.addEventListener('drop', function(e){ var c=e.target.closest && e.target.closest('.ag-cel'); if(!c||!AG_DRAG) return; e.preventDefault(); var d0=new Date(AG_INI); d0.setDate(d0.getDate()+(+c.dataset.agD)); d0.setHours(+c.dataset.agH,0,0,0); var id=AG_DRAG; AG_DRAG=null; c.classList.remove('alvo'); agMudar(id,d0); });
+  V.addEventListener('drop', function(e){ var c=e.target.closest && e.target.closest('.ag-cel'); if(!c||!AG_DRAG) return; e.preventDefault(); var d0=new Date(AG_INI); d0.setDate(d0.getDate()+(+c.dataset.agD)); d0.setHours(+c.dataset.agH,0,0,0); var id=AG_DRAG; AG_DRAG=null; c.classList.remove('alvo'); if(id.indexOf('row:')===0) agMover(id.slice(4),d0); else agMudar(id,d0); });
   V.addEventListener('dragend', function(){ AG_DRAG=null; V.querySelectorAll('.ag-cel.alvo').forEach(function(x){ x.classList.remove('alvo'); }); });
   function vConversa(i){
     var v=conversas[i], c=cli(v.cli); v.lida=true;
@@ -1339,8 +1393,8 @@ details.an[open] > summary{border-bottom:1px solid var(--line)}
     if(!forcar && (an.estado!=='Concluída' || an.avisado)) return false;
     var agora=new Date().toISOString(); an.avisado=agora; atualizaSelo(an);
     if(window.__fiqMarcarEnviada) window.__fiqMarcarEnviada(an, agora);
-    var qual=an.gratis?'a tua sessão gratuita':(an.jogo?'a análise '+an.jogo:'a tua análise');
-    var tit=an.estado==='Concluída'?(an.gratis?'A tua sessão gratuita está pronta':'A tua análise está pronta'):'Novidades na tua sessão';
+    var qual=an.mm?'o teu vídeo de melhores momentos':an.gratis?'a tua sessão gratuita':(an.jogo?'a análise '+an.jogo:'a tua análise');
+    var tit=an.estado==='Concluída'?(an.mm?'O teu vídeo de melhores momentos está pronto':an.gratis?'A tua sessão gratuita está pronta':'A tua análise está pronta'):(an.mm?'Novidades no teu vídeo de melhores momentos':'Novidades na tua sessão');
     var txt=an.estado==='Concluída'?'Já podes ver '+qual+'. Toca para abrir.':'Atualizámos '+qual+'. Toca para ver.';
     window.__fiqAvisar(c,tit,txt,'./#analises',an.id).then(function(d){
       toast(d&&d.enviados?'Enviada. O jogador recebeu um aviso no telemóvel.':'Enviada, mas o aviso não chegou a nenhum telemóvel: o jogador ainda não ligou os avisos na app. Vê na app quando a abrir.');
@@ -1542,7 +1596,10 @@ details.an[open] > summary{border-bottom:1px solid var(--line)}
       else toast('Preços guardados (exemplo).');
       return; }
     if(a==='nova-gratis'){ if(temGratis(c)) return; c.analises.push({id:window.__fiqUUID?window.__fiqUUID():'a'+Date.now().toString(36),nome:'Sessão gratuita · '+nomeCurto(c),jogo:'',data:'',estado:'Recebido',nivel:nivelAtual(c),preco:0,pago:0,pagoInfo:'Oferta',gratis:true,yt:'',dl:'',pdf:'',ate:''}); secAtual='sec-analises'; toast('Sessão gratuita criada. Fica à parte: não conta nas sessões do cliente.'); render(); }
-    if(a==='nova-analise'){ var nvN=nivelAtual(c); c.analises.unshift({id:window.__fiqUUID?window.__fiqUUID():'a'+Date.now().toString(36),nome:'Sessão '+(anPagas(c).length+1)+' · '+nomeCurto(c),jogo:'',data:'',estado:'Recebido',nivel:nvN,preco:ePack(c)?0:PRECO[nvN],pago:0,pagoInfo:'Por pagar',yt:'',dl:'',pdf:'',ate:''}); secAtual='sec-analises'; toast('Análise criada. Confirma o nome, o jogo e cola os links.'); render(); }
+    if(a==='nova-menu'){ NOVA_MENU=NOVA_MENU===c.id?null:c.id; secAtual='sec-analises'; render(); return; }
+    if(a==='nova-cancel'){ NOVA_MENU=null; render(); return; }
+    if(a==='nova-mm'){ NOVA_MENU=null; c.analises.unshift({id:window.__fiqUUID?window.__fiqUUID():'a'+Date.now().toString(36),nome:'Melhores momentos · '+nomeCurto(c),jogo:'',data:'',estado:'Recebido',nivel:'',preco:0,pago:0,pagoInfo:'Oferta',mm:true,yt:'',dl:'',pdf:'',ate:''}); secAtual='sec-analises'; toast('Vídeo de melhores momentos criado. Fica à parte das sessões. Carrega o vídeo e carrega em Guardar e avisar.'); render(); return; }
+    if(a==='nova-analise'){ NOVA_MENU=null; var nvN=nivelAtual(c); c.analises.unshift({id:window.__fiqUUID?window.__fiqUUID():'a'+Date.now().toString(36),nome:'Sessão '+(anPagas(c).length+1)+' · '+nomeCurto(c),jogo:'',data:'',estado:'Recebido',nivel:nvN,preco:ePack(c)?0:PRECO[nvN],pago:0,pagoInfo:'Por pagar',yt:'',dl:'',pdf:'',ate:''}); secAtual='sec-analises'; toast('Análise criada. Confirma o nome, o jogo e cola os links.'); render(); }
   });
   function selTexto(){ var el=document.getElementById('convite-txt'); if(!el) return; var r=document.createRange(); r.selectNodeContents(el); var sel=window.getSelection(); sel.removeAllRanges(); sel.addRange(r); toast('Texto selecionado: copia com Ctrl+C'); }
   function atualizaPreco(){
@@ -1565,7 +1622,7 @@ details.an[open] > summary{border-bottom:1px solid var(--line)}
         .then(function(){ delete UPV[va.id]; vdRefresca(c,va); if(!avisarDoc(c,va,'vídeo')) toast('Vídeo carregado. Carrega em "Guardar e avisar o cliente" para o enviar.'); })
         .catch(function(err){ delete UPV[va.id]; vdRefresca(c,va); toast(err&&/espaço grátis cheio/.test(err.message)?'Espaço grátis dos vídeos cheio (10 GB). Tira vídeos antigos antes de carregar mais.':'O vídeo não carregou'+(err&&err.message?' ('+err.message+')':'')+'. Tenta outra vez.'); });
       return; }
-    if(t.dataset.estado!==undefined && c){ var ea=anEcra(c,t.dataset.estado); ea.estado=t.value; if(window.__fiqGravar) window.__fiqGravar(); if(!avisarPronta(c,ea)){ toast('Estado: '+t.value+'. O jogador recebe um aviso.'); var ev2=EST_AV[t.value]; if(ev2) avisarMov(c,ev2[0],(ea.gratis?'Sessão gratuita':(ea.jogo||ea.nome||'A tua análise'))+' · '+ev2[1],t.value==='Sessão marcada'?'./#pack':'./#analises','est-'+ea.id+'-'+t.value); } }
+    if(t.dataset.estado!==undefined && c){ var ea=anEcra(c,t.dataset.estado); ea.estado=t.value; if(window.__fiqGravar) window.__fiqGravar(); if(!avisarPronta(c,ea)){ toast('Estado: '+t.value+'. O jogador recebe um aviso.'); var ev2=ea.mm?({'Recebido':['Recebemos os teus jogos','Vamos começar o teu vídeo de melhores momentos.'],'Em análise':['Estamos a fazer o teu vídeo de melhores momentos','Avisamos-te quando estiver pronto.']})[t.value]:EST_AV[t.value]; if(ev2) avisarMov(c,ev2[0],(ea.gratis?'Sessão gratuita':(ea.jogo||ea.nome||'A tua análise'))+' · '+ev2[1],t.value==='Sessão marcada'?'./#pack':'./#analises','est-'+ea.id+'-'+t.value); } }
 
     if(t.id==='n-menor'){ document.getElementById('n-email-l').textContent=t.checked?'Email do encarregado de educação':'Email do jogador'; }
   });
@@ -1625,9 +1682,9 @@ details.an[open] > summary{border-bottom:1px solid var(--line)}
     window.__fiqCodigo = function(){ var A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', s = '', b = new Uint32Array(6); crypto.getRandomValues(b); for (var i = 0; i < 6; i++) s += A[b[i] % A.length]; return s; };
 
     function msgDe(m){ return {id: m.id, de: m.autor === 'cliente' ? 'cli' : 'eu', sb: m.sobre || (m.autor === 'cliente' ? 'Geral' : 'Analista'), t: m.texto, q: quando(m.criado_em), ts: Date.parse(m.criado_em)}; }
-    function anDe(a){ return {id: a.id, nome: a.nome || '', jogo: a.jogo || '', data: a.data_txt || '', estado: a.estado, nivel: a.nivel || '', preco: +a.preco || 0, pago: +a.pago || 0, pagoInfo: a.pago_info || 'Por pagar', yt: a.yt || '', dl: a.link_video || '', ate: a.links_ate || '', pdf: '', pdfNome: a.pdf_nome || '', pdfTam: a.pdf_tamanho || 0, pdfPath: a.pdf_path || '', vk: a.video_key || '', vnome: a.video_nome || '', vtam: a.video_tamanho || 0, notas: a.notas || [], momentos: a.momentos || [], avisado: a.avisado_em || (a.conteudo || {}).avisado || '', vista: a.vista_em || '', pedido: (a.conteudo || {}).pedido || null, gratis: !!(a.conteudo || {}).gratis}; }
+    function anDe(a){ return {id: a.id, nome: a.nome || '', jogo: a.jogo || '', data: a.data_txt || '', estado: a.estado, nivel: a.nivel || '', preco: +a.preco || 0, pago: +a.pago || 0, pagoInfo: a.pago_info || 'Por pagar', yt: a.yt || '', dl: a.link_video || '', ate: a.links_ate || '', pdf: '', pdfNome: a.pdf_nome || '', pdfTam: a.pdf_tamanho || 0, pdfPath: a.pdf_path || '', vk: a.video_key || '', vnome: a.video_nome || '', vtam: a.video_tamanho || 0, notas: a.notas || [], momentos: a.momentos || [], avisado: a.avisado_em || (a.conteudo || {}).avisado || '', vista: a.vista_em || '', pedido: (a.conteudo || {}).pedido || null, gratis: !!(a.conteudo || {}).gratis, mm: !!(a.conteudo || {}).mm}; }
     function linhaCli(c){ return {id: c.id, email: String(c.email).toLowerCase(), telefone: c.tel || null, formato: c.formato, pack: c.pack, total: +c.total || 1, feitas: +c.feitas || 0, preco: +c.preco || 0, codigo: c.codigo || null, atr: c.atr || null, prox_sessao: proxSessao(c) || null, pos: c.pos || null, extra: {nome: c.nome || '', manter: c.manter || [], melhorar: c.melhorar || [], comp: c.comp || [], stats: c.stats || {}}}; }
-    function linhaAn(c, a){ return {id: a.id, cliente_id: c.id, nome: a.nome || 'Sessão', jogo: a.jogo || null, data_txt: a.data || null, estado: a.estado || 'Recebido', nivel: a.nivel || null, preco: +a.preco || 0, pago: +a.pago || 0, pago_info: a.pagoInfo || 'Por pagar', yt: a.yt || null, link_video: a.dl || null, links_ate: a.ate || null, pdf_path: a.pdfPath || null, pdf_nome: a.pdfNome || null, pdf_tamanho: a.pdfTam || null, momentos: a.momentos || [], notas: a.notas || [], conteudo: Object.assign({}, a.pedido ? {pedido: a.pedido} : {}, a.gratis ? {gratis: true} : {})}; }
+    function linhaAn(c, a){ return {id: a.id, cliente_id: c.id, nome: a.nome || 'Sessão', jogo: a.jogo || null, data_txt: a.data || null, estado: a.estado || 'Recebido', nivel: a.nivel || null, preco: +a.preco || 0, pago: +a.pago || 0, pago_info: a.pagoInfo || 'Por pagar', yt: a.yt || null, link_video: a.dl || null, links_ate: a.ate || null, pdf_path: a.pdfPath || null, pdf_nome: a.pdfNome || null, pdf_tamanho: a.pdfTam || null, momentos: a.momentos || [], notas: a.notas || [], conteudo: Object.assign({}, a.pedido ? {pedido: a.pedido} : {}, a.gratis ? {gratis: true} : {}, a.mm ? {mm: true} : {})}; }
     function linhasPag(c){ return (c.pagamentos || []).map(function(p){ if (!p._data) p._data = hojeISO(); return {cliente_id: c.id, data: p._data, valor: +p.v || 0, metodo: p.m || null}; }); }
     function foto(c){ var g = {cli: JSON.stringify(linhaCli(c)), an: {}, pag: JSON.stringify(linhasPag(c))}; c.analises.forEach(function(a){ g.an[a.id] = JSON.stringify(linhaAn(c, a)); }); return g; }
 
