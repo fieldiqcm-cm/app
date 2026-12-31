@@ -1603,8 +1603,8 @@ details.an[open] > summary{border-bottom:1px solid var(--line)}
       if(momL.some(function(m){ return m.a && tempoSeg(m.v)<0; })){ toast('Falta o tempo no vídeo num momento (ex.: 5:30).'); return; }
       an.momentos=momL.map(function(m){ m.v=tempoNorm(m.v); return m; }).sort(function(x,y){ return tempoSeg(x.v)-tempoSeg(y.v); });
       ['yt','dl'].forEach(function(k){ var v=document.getElementById(k+'-'+gi).value.trim(); if(v && validaLink(k,v)[0]==='bad') erros.push(k); else an[k]=v; });
-      an.ate=document.getElementById('ate-'+gi).value;
-      if(!ePack(c)){ var nvb=V.querySelector('[data-annv^="'+gi+'|"][aria-pressed="true"]'); an.nivel=nvb?nvb.dataset.annv.split('|')[1]:(an.nivel||'Pro');
+      var ateE=document.getElementById('ate-'+gi); if(ateE) an.ate=ateE.value;
+      if(!ePack(c) && document.getElementById('pg-'+gi)){ var nvb=V.querySelector('[data-annv^="'+gi+'|"][aria-pressed="true"]'); an.nivel=nvb?nvb.dataset.annv.split('|')[1]:(an.nivel||'Pro');
         an.pagoInfo=document.getElementById('pg-'+gi).value; an.preco=an.pagoInfo==='Oferta'?0:(+document.getElementById('pr-'+gi).value||0); an.pago=an.pagoInfo.indexOf('Pago')===0?an.preco:0; }
       an.nome=document.getElementById('nm-'+gi).value.trim(); var jgE=document.getElementById('jg-'+gi), dtE=document.getElementById('dt-'+gi); if(jgE) an.jogo=jgE.value.trim(); if(dtE) an.data=dtE.value.trim();
       if(erros.length){ toast('Há um link que não foi reconhecido. Corrige e volta a guardar.'); return; }

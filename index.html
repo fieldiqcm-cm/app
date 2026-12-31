@@ -2495,12 +2495,13 @@ nav.tabs a{position:relative}
       if (revModo){
         var nm = {mod: 'Modificar', ret: 'Retirar', add: 'Acrescentar'}[revModo];
         h += '<div style="font-weight:800">' + nm + (revT != null ? ' aos <span style="color:var(--gold2)">' + FiqRev.mmss(revT) + '</span>' : '') + '</div>' +
+          (revT == null ? '<label class="sub" style="margin:0;display:flex;gap:8px;align-items:center;flex-wrap:wrap">Minuto no vídeo' + (revModo === 'add' ? ' (opcional)' : '') + ' <input id="rev-min" class="input" inputmode="decimal" maxlength="6" placeholder="ex.: 1:25" style="width:110px;padding:8px 10px" aria-label="Minuto no vídeo (minutos:segundos)"></label>' : '') +
           '<textarea id="rev-txt" maxlength="400" placeholder="' + ({mod: 'O que queres mudar neste lance? (ex.: cortar mais cedo, pôr em câmara lenta, outra música)', ret: 'Porque queres tirar este lance? (opcional)', add: 'Que lance queres acrescentar? Diz o jogo e o minuto, se souberes (ex.: vs. Atlético, 2.ª parte, minuto 63)'})[revModo] + '"></textarea>' +
           '<div class="row" style="gap:8px"><button class="btn gold" type="button" data-rev="enviar" style="flex:1">Enviar à FieldIQ</button><button class="btn ghost" type="button" data-rev="cancelar" style="width:auto">Cancelar</button></div>';
       } else if (aprov){
         h += '<div class="rev-ok">Aprovaste esta versão. A FieldIQ vai preparar a versão final.</div>';
       } else {
-        h += '<p class="sub" style="margin:0">Põe o vídeo a tocar e, no momento certo, escolhe o que queres. O minuto fica marcado sozinho.</p>' +
+        h += '<p class="sub" style="margin:0">' + ((dados.vk || !dados.yt) ? 'Põe o vídeo a tocar e, no momento certo, escolhe o que queres. O minuto fica marcado sozinho.' : 'Vê o vídeo e, para cada lance, escolhe o que queres e escreve o minuto em que aparece.') + '</p>' +
           '<div class="rev-bts"><button class="btn ghost" type="button" data-rev="mod"><b>✎</b>Modificar</button><button class="btn ghost" type="button" data-rev="ret"><b>✂</b>Retirar</button><button class="btn ghost" type="button" data-rev="add"><b>＋</b>Acrescentar</button></div>' +
           '<button class="btn gold" type="button" data-rev="ok">✓ Está aprovado, não mudava nada</button>';
       }
@@ -2519,12 +2520,18 @@ nav.tabs a{position:relative}
       if (a === 'cancelar'){ revModo = ''; renderRev(); return; }
       if (a === 'mod' || a === 'ret' || a === 'add'){
         var s0 = agora >= 0 ? Math.floor(agora) : null;
-        if (s0 == null && a !== 'add'){ toast('Põe o vídeo a tocar e carrega no momento do lance.'); return; }
-        revModo = a; revT = s0; renderRev(); var ta = document.getElementById('rev-txt'); if (ta) ta.focus(); return;
+        var nativo = !!document.getElementById('fiq-vid');
+        if (s0 == null && a !== 'add' && nativo){ toast('Põe o vídeo a tocar e carrega no momento do lance.'); return; }
+        revModo = a; revT = s0; renderRev(); var ta = document.getElementById(s0 == null && a !== 'add' ? 'rev-min' : 'rev-txt'); if (ta) ta.focus(); return;
       }
       if (soLeitura()) return;
       var aid = dados.aid || String(ANALISE).split('|')[1] || ANALISE, v = +dados.versao || 1, txt = '';
-      if (a === 'enviar'){ txt = document.getElementById('rev-txt').value.trim(); if (!txt && revModo !== 'ret'){ toast('Escreve o que queres.'); return; } }
+      if (a === 'enviar'){
+        var mi = document.getElementById('rev-min');
+        if (mi && revT == null){ var mv = mi.value.trim().replace(/[.,h]/g, ':'), mm = /^(\d{1,2})(?::(\d{1,2}))?$/.exec(mv);
+          if (mm) revT = (+mm[1]) * 60 + (+(mm[2] || 0));
+          else if (mv || revModo !== 'add'){ toast('Escreve o minuto do lance no vídeo (ex.: 1:25).'); mi.focus(); return; } }
+        txt = document.getElementById('rev-txt').value.trim(); if (!txt && revModo !== 'ret'){ toast('Escreve o que queres.'); return; } }
       var m = FiqRev.criar(aid, v, a === 'ok' ? 'ok' : revModo, a === 'ok' ? null : revT, txt), od = lerDuvC(), k2 = idDuv(), ag = new Date();
       (od[k2] = od[k2] || []).push({de: 'cli', sb: m.sb, t: m.t, q: 'Hoje, ' + String(ag.getHours()).padStart(2,'0') + 'h' + String(ag.getMinutes()).padStart(2,'0'), ts: Date.now()});
       gravaDuvC(od); revModo = ''; revT = null; renderRev(); vibra();
