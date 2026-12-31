@@ -79,7 +79,12 @@ Deno.serve(async (req) => {
       } else if (corpo.tipo === "mensagem") {
         const { data: m } = await admin.from("mensagens").select("texto,sobre").eq("cliente_id", c.id).eq("autor", "cliente").order("criado_em", { ascending: false }).limit(1).maybeSingle();
         const sobre = String(m?.sobre ?? "");
-        if (sobre.startsWith("[[marcacao]]")) {
+        if (sobre.startsWith("[[revisao]]")) {
+          let k = "";
+          try { k = JSON.parse(sobre.slice(11)).k ?? ""; } catch (_) { /* */ }
+          titulo = (k === "ok" ? "Vídeo aprovado · " : "Pedido no vídeo · ") + nome;
+          abrir = "./gestao#cliente-" + c.id;
+        } else if (sobre.startsWith("[[marcacao]]")) {
           let a = "";
           try { a = JSON.parse(sobre.slice(12)).a ?? ""; } catch (_) { /* */ }
           titulo = (a === "aceite" ? "Sessão aceite · " : a === "contra" ? "Propõe outra data · " : "Pedido de marcação · ") + nome;

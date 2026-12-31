@@ -150,6 +150,18 @@ label.l{font-size:12px;font-weight:800;color:var(--muted);letter-spacing:.6px}
 .msg .sb{display:block;font-size:10px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;margin-bottom:4px;opacity:.75}
 .msg.cli2{align-self:flex-start;background:var(--field);border:1px solid var(--line);border-bottom-left-radius:4px}
 .msg.eu{align-self:flex-end;background:var(--ink);color:var(--on-ink);border-bottom-right-radius:4px}
+/* revisão do vídeo de melhores momentos */
+.rev-g{border:1.5px solid var(--ok);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:10px;background:var(--ok-bg)}
+.rev-gl{display:flex;flex-direction:column}
+.rev-gi{display:grid;grid-template-columns:22px 48px auto minmax(0,1fr);gap:8px;align-items:start;padding:8px 0;border-top:1px solid var(--line);font-size:14px;cursor:pointer}
+.rev-gi:first-child{border-top:0}
+.rev-gi input{width:20px;height:20px;accent-color:var(--ok);margin:0}
+.rev-gi.feito .rev-gx{text-decoration:line-through;opacity:.6}
+.rev-gt{font-weight:900;font-variant-numeric:tabular-nums}
+.rev-gk{font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.04em;padding-top:2px;white-space:nowrap}.rev-gk.mod{color:var(--warn)}.rev-gk.ret{color:var(--bad)}.rev-gk.add{color:var(--ok)}
+.rev-gx{white-space:pre-line;min-width:0}
+.rev-ant summary{cursor:pointer;font-weight:800;font-size:13px}
+.rev-g .btn{width:auto}
 /* nova: sessão ou melhores momentos */
 .nova-esc{display:flex;flex-direction:column;gap:8px;background:var(--warn-bg);border:1.5px solid var(--cobre);border-radius:14px;padding:12px 14px;margin-bottom:10px;font-weight:800}
 .nova-esc .btn{width:auto}
@@ -534,8 +546,8 @@ details.an[open] > summary{border-bottom:1px solid var(--line)}
     Object.keys(o).forEach(function(id){
       var v=conversas.filter(function(x){ return x.cli===id; })[0];
       if(!v){ v={cli:id, jogo:'Dúvidas', lida:false, msgs:[], base:[]}; conversas.push(v); }
-      var tudo=v.base.concat(o[id]||[]), ehM=function(m){ return !!(window.FiqMarc && FiqMarc.eh(m)); };
-      v.msgs=tudo.filter(function(m){ return !ehM(m); }); v.mc=tudo.filter(ehM);
+      var tudo=v.base.concat(o[id]||[]), ehM=function(m){ return !!(window.FiqMarc && FiqMarc.eh(m)); }, ehR=function(m){ return !!(window.FiqRev && FiqRev.eh(m)); };
+      v.msgs=tudo.filter(function(m){ return !ehM(m) && !ehR(m); }); v.mc=tudo.filter(ehM); v.rev=tudo.filter(ehR);
     });
   }
   window.addEventListener('storage', function(e){
@@ -626,6 +638,20 @@ details.an[open] > summary{border-bottom:1px solid var(--line)}
   // a 1.ª sessão gratuita (comercial) fica à parte: não conta nas sessões nem no nível
   function anPagas(c){ return c.analises.filter(function(a){ return !a.gratis && !a.mm; }); }
   var NOVA_MENU=null;
+  // revisão do vídeo de melhores momentos (pedidos do jogador marcados no próprio vídeo)
+  function revLista(c,a){ var v=convCli(c.id); return window.FiqRev?FiqRev.lista(v?v.rev:[],a.id).filter(function(x){ return x.de==='cli'; }):[]; }
+  function revPend(c,a){ var v=+a.versao||1, ok=a.revOk||[]; return revLista(c,a).filter(function(x){ return x.o.k!=='ok' && x.o.v===v && ok.indexOf(x.o.id)<0; }).length; }
+  function revBox(c,a){
+    var v=+a.versao||1, ok=a.revOk||[], l=revLista(c,a);
+    var aprov=l.filter(function(x){ return x.o.k==='ok' && x.o.v===v; })[0], ped=l.filter(function(x){ return x.o.k!=='ok' && x.o.v===v; }), ant=l.filter(function(x){ return x.o.k!=='ok' && x.o.v<v; });
+    var ord=function(L){ return L.slice().sort(function(p,q){ return (p.o.t==null?1e9:p.o.t)-(q.o.t==null?1e9:q.o.t); }); };
+    var item=function(x){ var f=ok.indexOf(x.o.id)>=0; return '<label class="rev-gi'+(f?' feito':'')+'"><input type="checkbox" data-rev-ok="'+esc(a.id)+'|'+esc(x.o.id)+'"'+(f?' checked':'')+' aria-label="Marcar como feito"><span class="rev-gt">'+(x.o.t!=null?FiqRev.mmss(x.o.t):'—')+'</span><span class="rev-gk '+x.o.k+'">'+FiqRev.NOME[x.o.k]+(x.o.v!==v?' · v'+x.o.v:'')+'</span><span class="rev-gx">'+esc(x.txt||'—')+'</span></label>'; };
+    var pend=ped.filter(function(x){ return ok.indexOf(x.o.id)<0; }).length;
+    return '<div class="rev-g"><div class="between" style="gap:8px;flex-wrap:wrap"><strong>Revisão com o jogador · versão '+v+'</strong>'+(aprov?'<span class="pill p-ok">✓ Aprovada pelo jogador</span>':ped.length?'<span class="pill '+(pend?'p-warn':'p-ok')+'">'+(pend?pend+' por fazer':'Tudo feito')+'</span>':'')+'</div>'+
+      (ped.length?'<div class="rev-gl">'+ord(ped).map(item).join('')+'</div>':'<div class="sub" style="margin:0">'+(aprov?'O jogador aprovou esta versão'+(aprov.txt?': «'+esc(aprov.txt)+'»':'')+'.':'O jogador ainda não pediu alterações nesta versão. Na app, ele marca no próprio vídeo o que quer modificar, retirar ou acrescentar, ou aprova.')+'</div>')+
+      (ant.length?'<details class="rev-ant"><summary>Pedidos das versões anteriores ('+ant.length+')</summary><div class="rev-gl">'+ord(ant).map(item).join('')+'</div></details>':'')+
+      '<div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><button class="btn ink small" type="button" data-rev-nova="'+esc(a.id)+'">Publicar versão '+(v+1)+'</button><span class="sub" style="margin:0;flex:1;min-width:200px">Primeiro troca o vídeo (Carregar vídeo → Trocar) e depois carrega aqui: o jogador recebe um aviso para ver a nova versão.</span></div></div>';
+  }
   function temGratis(c){ return c.analises.some(function(a){ return a.gratis; }); }
   function valor(c){ return ePack(c) ? c.preco : c.analises.reduce(function(t,a){ return t+(+a.preco||0); },0); }
   function pago(c){ return ePack(c) ? c.pagamentos.reduce(function(a,p){ return a+p.v; },0) : c.analises.reduce(function(t,a){ return t+(+a.pago||0); },0); }
@@ -704,7 +730,7 @@ details.an[open] > summary{border-bottom:1px solid var(--line)}
     if(!(s>=0)) return ''; return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); }
   function tempoSeg(v){ v=tempoNorm(v); if(!v) return -1; var p=v.split(':').map(Number); return p[0]*60+p[1]; }
   function lerMomentos(i){ var l=[]; document.querySelectorAll('[data-mo="'+i+'"]').forEach(function(r){ l.push({v:r.querySelector('.mo-v').value.trim(),t:r.querySelector('.mo-t').value,a:r.querySelector('.mo-a').value.trim(),d:r.querySelector('.mo-d').value.trim()}); }); return l; }
-  function guardarDemo(c,a){ try{ var k='fiq-demo-links', o=JSON.parse(localStorage.getItem(k)||'{}'); o[c.id+'|'+a.id]={notas:a.notas||[],estado:a.estado,yt:a.yt,dl:a.dl,pdfNome:a.pdfNome||'',pdfTam:a.pdfTam||0,ate:a.ate,nome:a.nome,jogo:a.jogo,data:a.data,momentos:(a.momentos||[]).filter(function(m){ return m.a && m.v; })}; localStorage.setItem(k,JSON.stringify(o)); }catch(e){} }
+  function guardarDemo(c,a){ try{ var k='fiq-demo-links', o=JSON.parse(localStorage.getItem(k)||'{}'); o[c.id+'|'+a.id]={mm:!!a.mm,aid:a.id,versao:+a.versao||1,revOk:a.revOk||[],notas:a.notas||[],estado:a.estado,yt:a.yt,dl:a.dl,pdfNome:a.pdfNome||'',pdfTam:a.pdfTam||0,ate:a.ate,nome:a.nome,jogo:a.jogo,data:a.data,momentos:(a.momentos||[]).filter(function(m){ return m.a && m.v; })}; localStorage.setItem(k,JSON.stringify(o)); }catch(e){} }
   var SOLLUA='<svg class="ico-sol" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="ico-lua" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>';
   function temaPrefG(){ try{ return localStorage.getItem('fiq-tema-g')||'claro'; }catch(e){ return 'claro'; } }
   function temaEfetivoG(){ var a=document.documentElement.getAttribute('data-theme'); if(a) return a; return window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'; }
@@ -796,7 +822,7 @@ details.an[open] > summary{border-bottom:1px solid var(--line)}
     var an='<details class="dica"><summary>Antes de colar o link do YouTube</summary><ol><li>Visibilidade: <strong>Não listado</strong>.</li><li>Em Mais opções: <strong>Permitir incorporação</strong> ligado.</li><li>Comentários desligados.</li><li>Canal com o nome da marca, nunca o teu.</li></ol></details>';
     c.analises.forEach(function(a,i){
       var pronto=temVideo(a)&&(a.pdfNome||a.pdf);
-      an+='<details class="an" data-anid="'+esc(a.id)+'"'+((a.estado!=='Concluída'||ANABERTA[c.id+'|'+a.id])?' open':'')+'><summary class="between"><span style="min-width:0"><span style="font-weight:800;display:block">'+esc(a.nome||a.jogo||'Nova análise')+(a.gratis?' <span class="pill p-grat">Gratuita</span>':'')+(a.mm?' <span class="pill p-mm">Melhores momentos</span>':'')+'</span><span class="sub" style="font-weight:600">'+esc([(ePack(c)||a.gratis||a.mm)?'':(a.nivel||''),a.jogo,a.data].filter(Boolean).join(' · '))+(!ePack(c)&&a.preco>0&&!(a.pago>=a.preco)?' · <span style="color:var(--bad);font-weight:800">por pagar</span>':'')+'</span></span><span class="an-dir">'+atvIcons(c,a)+selo(a)+'<span class="pill '+(a.estado==='Concluída'?'p-ok':(pronto?'p-soft':'p-warn'))+'">'+a.estado+'</span><button class="an-lixo" type="button" data-apagar="'+i+'" aria-label="Apagar '+esc(a.nome||'esta sessão')+'" title="Apagar sessão"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg></button></span></summary><div class="an-corpo">'+
+      an+='<details class="an" data-anid="'+esc(a.id)+'"'+((a.estado!=='Concluída'||ANABERTA[c.id+'|'+a.id])?' open':'')+'><summary class="between"><span style="min-width:0"><span style="font-weight:800;display:block">'+esc(a.nome||a.jogo||'Nova análise')+(a.gratis?' <span class="pill p-grat">Gratuita</span>':'')+(a.mm?' <span class="pill p-mm">Melhores momentos · v'+(+a.versao||1)+'</span>'+(revPend(c,a)?' <span class="pill p-warn">'+revPend(c,a)+' pedidos</span>':''):'')+'</span><span class="sub" style="font-weight:600">'+esc([(ePack(c)||a.gratis||a.mm)?'':(a.nivel||''),a.jogo,a.data].filter(Boolean).join(' · '))+(!ePack(c)&&a.preco>0&&!(a.pago>=a.preco)?' · <span style="color:var(--bad);font-weight:800">por pagar</span>':'')+'</span></span><span class="an-dir">'+atvIcons(c,a)+selo(a)+'<span class="pill '+(a.estado==='Concluída'?'p-ok':(pronto?'p-soft':'p-warn'))+'">'+a.estado+'</span><button class="an-lixo" type="button" data-apagar="'+i+'" aria-label="Apagar '+esc(a.nome||'esta sessão')+'" title="Apagar sessão"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg></button></span></summary><div class="an-corpo">'+
         (APAGAR===c.id+'|'+a.id
           ? '<div class="del-conf" role="alert"><span>Apagar <strong>'+esc(a.nome||'esta sessão')+'</strong>'+(a.jogo?' ('+esc(a.jogo)+')':'')+'? Sai a sessão toda: notas, links e PDF. Não dá para desfazer.</span><div class="gd-row"><button class="btn ghost small" type="button" data-apagar-nao="1">Cancelar</button><button class="btn small del-sim" type="button" data-apagar-sim="'+i+'">Apagar sessão</button></div></div>'
           : '')+atvBox(c,a)+(a.pedido?'<div class="dica" style="background:var(--warn-bg);border-color:var(--warn)"><strong>Pedido do jogador</strong>'+(a.pedido.link?'<br>Vídeo do jogo: <a href="'+esc(a.pedido.link)+'" target="_blank" rel="noopener">'+esc(a.pedido.link)+'</a>':'')+(a.pedido.nota?'<br>Nota: '+esc(a.pedido.nota):'')+'</div>':'')+
@@ -828,7 +854,7 @@ details.an[open] > summary{border-bottom:1px solid var(--line)}
           '</div>'; }).join('')+
           '<button class="btn ghost small" type="button" data-moadd="'+i+'" style="align-self:flex-start">＋ Momento</button>'+
           '<div class="sub" style="margin:0">Escreve o minuto e o segundo em que o lance começa no vídeo da sessão (ex.: 5:30 ou 5,30). O jogador toca e o vídeo salta para lá.</div></div>')+
-        (a.mm?'<div class="campo"><label class="l" for="ate-'+i+'">Link para descarregar o vídeo válido até (opcional)</label><input class="input" type="date" id="ate-'+i+'" value="'+esc(a.ate||'')+'"></div>':'')+
+        (a.mm?'<div class="campo"><label class="l" for="ate-'+i+'">Link para descarregar o vídeo válido até (opcional)</label><input class="input" type="date" id="ate-'+i+'" value="'+esc(a.ate||'')+'"></div>'+revBox(c,a):'')+
         '<div class="gd-row"><button class="btn ghost small" type="button" data-guardar="'+i+'" data-so="1">Guardar</button><button class="btn ink small" type="button" data-guardar="'+i+'"><span>Guardar e avisar<span class="gd-cli">&nbsp;o cliente</span></span></button></div></div></details>';
     });
     h+=card('sec-analises','Análises','<span class="row" style="gap:6px">'+(temGratis(c)?'':'<button class="btn ghost small" type="button" data-acao="nova-gratis" title="1.ª sessão comercial, gratuita: não conta nas sessões">+ Sessão gratuita</button>')+'<button class="btn ghost small" type="button" data-acao="nova-menu" aria-expanded="'+(NOVA_MENU===c.id)+'">+ Nova</button></span>',(NOVA_MENU===c.id?'<div class="nova-esc"><span>O que queres acrescentar?</span><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn ink small" type="button" data-acao="nova-analise">Sessão de análise</button><button class="btn ink small" type="button" data-acao="nova-mm">Vídeo de melhores momentos</button><button class="btn ghost small" type="button" data-acao="nova-cancel">Cancelar</button></div></div>':'')+an);
@@ -1078,6 +1104,22 @@ details.an[open] > summary{border-bottom:1px solid var(--line)}
     var s=document.createElement('script'); s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'; s.onload=go; s.onerror=function(){ toast('Não foi possível preparar o Excel. Confirma a rede.'); }; document.head.appendChild(s);
   }
   V.addEventListener('input', function(e){ if(e.target.closest('#fin-form')) finCalcForm(); });
+  V.addEventListener('change', function(e){
+    var cb=e.target.closest && e.target.closest('[data-rev-ok]'); if(!cb) return;
+    var pr=cb.dataset.revOk.split('|'), c=clientes.filter(function(x){ return x.analises.some(function(a){ return String(a.id)===pr[0]; }); })[0]; if(!c) return;
+    var a=c.analises.filter(function(x){ return String(x.id)===pr[0]; })[0], l=(a.revOk=a.revOk||[]), i=l.indexOf(pr[1]);
+    if(cb.checked && i<0) l.push(pr[1]); if(!cb.checked && i>=0) l.splice(i,1);
+    if(window.__fiqGravar) window.__fiqGravar(); render();
+  });
+  V.addEventListener('click', function(e){
+    var b=e.target.closest('[data-rev-nova]'); if(!b) return; e.stopPropagation();
+    var c=clientes.filter(function(x){ return x.analises.some(function(a){ return String(a.id)===b.dataset.revNova; }); })[0]; if(!c) return;
+    var a=c.analises.filter(function(x){ return String(x.id)===b.dataset.revNova; })[0];
+    if(!b.dataset.ok){ b.dataset.ok=1; b.textContent='Confirmar: publicar versão '+((+a.versao||1)+1); return; }
+    a.versao=(+a.versao||1)+1; if(window.__fiqGravar) window.__fiqGravar();
+    avisarMov(c,'Nova versão do teu vídeo','A versão '+a.versao+' do teu vídeo de melhores momentos já está na app. Vê e diz se mudavas alguma coisa.','./#analises','mmv-'+Date.now());
+    toast('Versão '+a.versao+' publicada. O jogador recebe um aviso.'); render();
+  }, true);
   V.addEventListener('change', function(e){
     if(e.target.id==='fin-ano'){ FIN_ANO=e.target.value; render(); return; }
     if(e.target.closest('#fin-form')) finCalcForm();
@@ -1682,9 +1724,9 @@ details.an[open] > summary{border-bottom:1px solid var(--line)}
     window.__fiqCodigo = function(){ var A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', s = '', b = new Uint32Array(6); crypto.getRandomValues(b); for (var i = 0; i < 6; i++) s += A[b[i] % A.length]; return s; };
 
     function msgDe(m){ return {id: m.id, de: m.autor === 'cliente' ? 'cli' : 'eu', sb: m.sobre || (m.autor === 'cliente' ? 'Geral' : 'Analista'), t: m.texto, q: quando(m.criado_em), ts: Date.parse(m.criado_em)}; }
-    function anDe(a){ return {id: a.id, nome: a.nome || '', jogo: a.jogo || '', data: a.data_txt || '', estado: a.estado, nivel: a.nivel || '', preco: +a.preco || 0, pago: +a.pago || 0, pagoInfo: a.pago_info || 'Por pagar', yt: a.yt || '', dl: a.link_video || '', ate: a.links_ate || '', pdf: '', pdfNome: a.pdf_nome || '', pdfTam: a.pdf_tamanho || 0, pdfPath: a.pdf_path || '', vk: a.video_key || '', vnome: a.video_nome || '', vtam: a.video_tamanho || 0, notas: a.notas || [], momentos: a.momentos || [], avisado: a.avisado_em || (a.conteudo || {}).avisado || '', vista: a.vista_em || '', pedido: (a.conteudo || {}).pedido || null, gratis: !!(a.conteudo || {}).gratis, mm: !!(a.conteudo || {}).mm}; }
+    function anDe(a){ return {id: a.id, nome: a.nome || '', jogo: a.jogo || '', data: a.data_txt || '', estado: a.estado, nivel: a.nivel || '', preco: +a.preco || 0, pago: +a.pago || 0, pagoInfo: a.pago_info || 'Por pagar', yt: a.yt || '', dl: a.link_video || '', ate: a.links_ate || '', pdf: '', pdfNome: a.pdf_nome || '', pdfTam: a.pdf_tamanho || 0, pdfPath: a.pdf_path || '', vk: a.video_key || '', vnome: a.video_nome || '', vtam: a.video_tamanho || 0, notas: a.notas || [], momentos: a.momentos || [], avisado: a.avisado_em || (a.conteudo || {}).avisado || '', vista: a.vista_em || '', pedido: (a.conteudo || {}).pedido || null, gratis: !!(a.conteudo || {}).gratis, mm: !!(a.conteudo || {}).mm, versao: (a.conteudo || {}).versao || 1, revOk: (a.conteudo || {}).rev_ok || []}; }
     function linhaCli(c){ return {id: c.id, email: String(c.email).toLowerCase(), telefone: c.tel || null, formato: c.formato, pack: c.pack, total: +c.total || 1, feitas: +c.feitas || 0, preco: +c.preco || 0, codigo: c.codigo || null, atr: c.atr || null, prox_sessao: proxSessao(c) || null, pos: c.pos || null, extra: {nome: c.nome || '', manter: c.manter || [], melhorar: c.melhorar || [], comp: c.comp || [], stats: c.stats || {}}}; }
-    function linhaAn(c, a){ return {id: a.id, cliente_id: c.id, nome: a.nome || 'Sessão', jogo: a.jogo || null, data_txt: a.data || null, estado: a.estado || 'Recebido', nivel: a.nivel || null, preco: +a.preco || 0, pago: +a.pago || 0, pago_info: a.pagoInfo || 'Por pagar', yt: a.yt || null, link_video: a.dl || null, links_ate: a.ate || null, pdf_path: a.pdfPath || null, pdf_nome: a.pdfNome || null, pdf_tamanho: a.pdfTam || null, momentos: a.momentos || [], notas: a.notas || [], conteudo: Object.assign({}, a.pedido ? {pedido: a.pedido} : {}, a.gratis ? {gratis: true} : {}, a.mm ? {mm: true} : {})}; }
+    function linhaAn(c, a){ return {id: a.id, cliente_id: c.id, nome: a.nome || 'Sessão', jogo: a.jogo || null, data_txt: a.data || null, estado: a.estado || 'Recebido', nivel: a.nivel || null, preco: +a.preco || 0, pago: +a.pago || 0, pago_info: a.pagoInfo || 'Por pagar', yt: a.yt || null, link_video: a.dl || null, links_ate: a.ate || null, pdf_path: a.pdfPath || null, pdf_nome: a.pdfNome || null, pdf_tamanho: a.pdfTam || null, momentos: a.momentos || [], notas: a.notas || [], conteudo: Object.assign({}, a.pedido ? {pedido: a.pedido} : {}, a.gratis ? {gratis: true} : {}, a.mm ? {mm: true, versao: +a.versao || 1, rev_ok: a.revOk || []} : {})}; }
     function linhasPag(c){ return (c.pagamentos || []).map(function(p){ if (!p._data) p._data = hojeISO(); return {cliente_id: c.id, data: p._data, valor: +p.v || 0, metodo: p.m || null}; }); }
     function foto(c){ var g = {cli: JSON.stringify(linhaCli(c)), an: {}, pag: JSON.stringify(linhasPag(c))}; c.analises.forEach(function(a){ g.an[a.id] = JSON.stringify(linhaAn(c, a)); }); return g; }
 

@@ -152,6 +152,20 @@ body.ver-como .vc-faixa{display:flex;position:fixed;left:50%;bottom:calc(14px + 
 .mc-dia:focus-visible,.mc-hr:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
 .mc-nl{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:800;color:var(--muted)}
 .msg.msg-mc .tx{white-space:pre-line;font-weight:700}
+#s-analise.e-mm .an-tabs-wrap,#s-analise.e-mm #dl-pdf,#s-analise.e-mm #ver-guardar,#s-analise.e-mm #guardados{display:none!important}
+.rev{display:flex;flex-direction:column;gap:12px;border-color:var(--gold)}
+.rev .rev-bts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.rev .rev-bts .btn{height:52px;width:auto;flex-direction:column;gap:2px;font-size:13px;padding:0 6px}
+.rev .rev-bts .btn b{font-size:18px;line-height:1}
+.rev textarea{width:100%;min-height:80px;border-radius:12px;border:1px solid var(--line2,var(--line));background:var(--card2);color:var(--fg);font:15px/1.4 var(--body,inherit);padding:10px 12px;resize:vertical}
+.rev-it{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
+.rev-it:first-child{border-top:0}
+.rev-t{flex:none;border:1.5px solid var(--gold);background:transparent;color:var(--gold2);border-radius:99px;padding:3px 10px;font:800 13px var(--body,inherit);cursor:pointer;font-variant-numeric:tabular-nums}
+.rev-k{font-size:11px;font-weight:900;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.rev-k.mod{color:#E0A03B}.rev-k.ret{color:#E06A5C}.rev-k.add{color:#7FC79A}
+.rev-x{font-size:14px;line-height:1.4;white-space:pre-line}
+.rev-e{margin-left:auto;flex:none;font-size:12px;font-weight:800;color:var(--muted)}.rev-e.ok{color:#7FC79A}
+.rev-ok{background:rgba(127,199,154,.14);color:#7FC79A;border-radius:12px;padding:10px 12px;font-weight:800}
 .msg.msg-q{max-width:min(100%,360px)}
 .msg.msg-q .tx{display:block;margin-top:6px}
 
@@ -1486,6 +1500,7 @@ nav.tabs a{position:relative}
       <button class="btn gold" type="button" id="ver-cont" hidden>▶ Continuar aos <span id="ver-cont-t">0:00</span></button>
       <button class="btn ghost" type="button" id="ver-guardar">☆ Guardar este lance</button>
     </div>
+    <div class="card rev" id="rev" hidden></div>
     </div>
     <div class="dls">
       <a class="dl" id="dl-video" href="#" target="_blank" rel="noopener"><span class="dl-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M6 11l6 6 6-6M5 20h14"/></svg></span><span><b>Descarregar vídeo</b><small>Para guardar no telemóvel ou no PC</small></span></a>
@@ -2236,7 +2251,7 @@ nav.tabs a{position:relative}
   function gravaDuvC(o){ try { localStorage.setItem('fiq-demo-duvidas', JSON.stringify(o)); } catch(e){} }
   function desenhaDuv(){
     var th = document.getElementById('thread'); th.querySelectorAll('.msg.extra').forEach(function(x){ x.remove(); });
-    (lerDuvC()[idDuv()] || []).filter(function(x){ return !(window.FiqMarc && FiqMarc.eh(x)); }).forEach(function(x, i, l){
+    (lerDuvC()[idDuv()] || []).filter(function(x){ return !((window.FiqMarc && FiqMarc.eh(x)) || (window.FiqRev && FiqRev.eh(x))); }).forEach(function(x, i, l){
       var m = document.createElement('div'); m.className = 'msg extra ' + (x.de === 'cli' ? 'eu' : 'ele');
       m.innerHTML = '<span class="sobre"></span><span class="tx"></span><small></small>';
       m.querySelector('.sobre').textContent = x.de === 'cli' ? (x.sb || 'Geral') : 'Analista';
@@ -2249,7 +2264,7 @@ nav.tabs a{position:relative}
   }
   function contaDuv(){
     var l = lerDuvC()[idDuv()] || [], visto = 0; try { visto = +localStorage.getItem('fiq-duv-visto:' + idDuv()) || 0; } catch(e){}
-    var n = l.filter(function(x){ return x.de !== 'cli' && (x.ts || 0) > visto && !(window.FiqMarc && FiqMarc.eh(x)); }).length, el = document.getElementById('nav-duv-n');
+    var n = l.filter(function(x){ return x.de !== 'cli' && (x.ts || 0) > visto && !((window.FiqMarc && FiqMarc.eh(x)) || (window.FiqRev && FiqRev.eh(x))); }).length, el = document.getElementById('nav-duv-n');
     if (location.hash === '#duvidas' && n){ try { localStorage.setItem('fiq-duv-visto:' + idDuv(), String(Date.now())); } catch(e){} n = 0; }
     el.hidden = !n; el.textContent = n;
     var fb = document.getElementById('duv-badge'); if (fb){ fb.hidden = !n; fb.textContent = n; }
@@ -2258,7 +2273,7 @@ nav.tabs a{position:relative}
   window.addEventListener('hashchange', function(){ if (location.hash === '#duvidas'){ desenhaDuv(); var sc = document.querySelector('#s-duvidas .scroll'); setTimeout(function(){ sc.scrollTop = sc.scrollHeight; }, 50); } });
   window.addEventListener('storage', function(e){
     if (e.key !== 'fiq-demo-duvidas') return; desenhaDuv();
-    var l = lerDuvC()[idDuv()] || [], u = l[l.length - 1]; if (u && u.de !== 'cli' && !(window.FiqMarc && FiqMarc.eh(u))) toast('O analista respondeu à tua dúvida.');
+    var l = lerDuvC()[idDuv()] || [], u = l[l.length - 1]; if (u && u.de !== 'cli' && !((window.FiqMarc && FiqMarc.eh(u)) || (window.FiqRev && FiqRev.eh(u)))) toast('O analista respondeu à tua dúvida.');
   });
   desenhaDuv();
 
@@ -2467,6 +2482,55 @@ nav.tabs a{position:relative}
       toast('Lance dos ' + mmss(s) + ' guardado' + (exemplo ? ' (exemplo)' : '') + '.');
     });
     renderVer();
+    // ---- revisão do vídeo de melhores momentos: o jogador marca no vídeo o que mudar ----
+    var revModo = '', revT = null;
+    function renderRev(){
+      var box = document.getElementById('rev'); if (!box || !window.FiqRev) return;
+      if (!dados || !dados.mm){ box.hidden = true; box.innerHTML = ''; return; }
+      var aid = dados.aid || String(ANALISE).split('|')[1] || ANALISE, v = +dados.versao || 1, ok = dados.revOk || [];
+      var l = FiqRev.lista(lerDuvC()[idDuv()] || [], aid).filter(function(x){ return x.de === 'cli'; });
+      var aprov = l.filter(function(x){ return x.o.k === 'ok' && x.o.v === v; })[0];
+      var ped = l.filter(function(x){ return x.o.k !== 'ok'; }).sort(function(a, b){ return (b.o.v - a.o.v) || ((a.o.t == null ? 1e9 : a.o.t) - (b.o.t == null ? 1e9 : b.o.t)); });
+      var h = '<div class="between"><span class="eyebrow" style="letter-spacing:1.6px">Revisão do vídeo · versão ' + v + '</span>' + (aprov ? '<span class="pill on">✓ Aprovada</span>' : '') + '</div>';
+      if (revModo){
+        var nm = {mod: 'Modificar', ret: 'Retirar', add: 'Acrescentar'}[revModo];
+        h += '<div style="font-weight:800">' + nm + (revT != null ? ' aos <span style="color:var(--gold2)">' + FiqRev.mmss(revT) + '</span>' : '') + '</div>' +
+          '<textarea id="rev-txt" maxlength="400" placeholder="' + ({mod: 'O que queres mudar neste lance? (ex.: cortar mais cedo, pôr em câmara lenta, outra música)', ret: 'Porque queres tirar este lance? (opcional)', add: 'Que lance queres acrescentar? Diz o jogo e o minuto, se souberes (ex.: vs. Atlético, 2.ª parte, minuto 63)'})[revModo] + '"></textarea>' +
+          '<div class="row" style="gap:8px"><button class="btn gold" type="button" data-rev="enviar" style="flex:1">Enviar à FieldIQ</button><button class="btn ghost" type="button" data-rev="cancelar" style="width:auto">Cancelar</button></div>';
+      } else if (aprov){
+        h += '<div class="rev-ok">Aprovaste esta versão. A FieldIQ vai preparar a versão final.</div>';
+      } else {
+        h += '<p class="sub" style="margin:0">Põe o vídeo a tocar e, no momento certo, escolhe o que queres. O minuto fica marcado sozinho.</p>' +
+          '<div class="rev-bts"><button class="btn ghost" type="button" data-rev="mod"><b>✎</b>Modificar</button><button class="btn ghost" type="button" data-rev="ret"><b>✂</b>Retirar</button><button class="btn ghost" type="button" data-rev="add"><b>＋</b>Acrescentar</button></div>' +
+          '<button class="btn gold" type="button" data-rev="ok">✓ Está aprovado, não mudava nada</button>';
+      }
+      if (ped.length) h += '<div><div class="sub" style="margin:0 0 4px;font-weight:800">Os teus pedidos</div>' + ped.map(function(x){
+        var feito = ok.indexOf(x.o.id) >= 0;
+        return '<div class="rev-it">' + (x.o.t != null ? '<button class="rev-t" type="button" data-rt="' + x.o.t + '">▶ ' + FiqRev.mmss(x.o.t) + '</button>' : '') +
+          '<div style="min-width:0"><div class="rev-k ' + x.o.k + '">' + FiqRev.NOME[x.o.k] + (x.o.v !== v ? ' · versão ' + x.o.v : '') + '</div><div class="rev-x">' + escH(x.txt || '—') + '</div></div>' +
+          '<span class="rev-e' + (feito ? ' ok' : '') + '">' + (feito ? '✓ Feito' : 'Pendente') + '</span></div>';
+      }).join('') + '</div>';
+      box.innerHTML = h; box.hidden = false;
+    }
+    document.getElementById('rev').addEventListener('click', function(e){
+      var t = e.target.closest('[data-rt]'); if (t){ tocar(+t.dataset.rt); return; }
+      var b = e.target.closest('[data-rev]'); if (!b) return;
+      var a = b.dataset.rev;
+      if (a === 'cancelar'){ revModo = ''; renderRev(); return; }
+      if (a === 'mod' || a === 'ret' || a === 'add'){
+        var s0 = agora >= 0 ? Math.floor(agora) : null;
+        if (s0 == null && a !== 'add'){ toast('Põe o vídeo a tocar e carrega no momento do lance.'); return; }
+        revModo = a; revT = s0; renderRev(); var ta = document.getElementById('rev-txt'); if (ta) ta.focus(); return;
+      }
+      if (soLeitura()) return;
+      var aid = dados.aid || String(ANALISE).split('|')[1] || ANALISE, v = +dados.versao || 1, txt = '';
+      if (a === 'enviar'){ txt = document.getElementById('rev-txt').value.trim(); if (!txt && revModo !== 'ret'){ toast('Escreve o que queres.'); return; } }
+      var m = FiqRev.criar(aid, v, a === 'ok' ? 'ok' : revModo, a === 'ok' ? null : revT, txt), od = lerDuvC(), k2 = idDuv(), ag = new Date();
+      (od[k2] = od[k2] || []).push({de: 'cli', sb: m.sb, t: m.t, q: 'Hoje, ' + String(ag.getHours()).padStart(2,'0') + 'h' + String(ag.getMinutes()).padStart(2,'0'), ts: Date.now()});
+      gravaDuvC(od); revModo = ''; revT = null; renderRev(); vibra();
+      toast(a === 'ok' ? 'Obrigado! A FieldIQ recebeu a tua aprovação.' : 'Enviado. A FieldIQ recebeu um aviso.');
+    });
+    window.addEventListener('storage', function(e){ if (e.key === 'fiq-demo-duvidas' || e.key === 'fiq-demo-links'){ if (e.key === 'fiq-demo-links' && ANALISE) dados = lerPonte(ANALISE); if (!revModo) renderRev(); } });
     // cartão principal do Início: mesmos dados da análise
     var hn = document.getElementById('hero-nome'), HERO_K = 'tiago|un';
     function poeHero(){
@@ -2617,7 +2681,7 @@ nav.tabs a{position:relative}
       else nota.textContent = 'O relatório fica sempre aqui na app.';
       window.__fiqAnKey = k;
       if (window.__fiqPoeMomentos) window.__fiqPoeMomentos(dados);
-      renderVer();
+      renderVer(); revModo = ''; revT = null; renderRev(); document.getElementById('s-analise').classList.toggle('e-mm', !!(dados && dados.mm));
     }
     window.__fiqAbrirAn = function(k){ try { sessionStorage.setItem('fiq-an', k); } catch(e){} };
     window.__fiqPonte = lerPonte;
@@ -3109,7 +3173,7 @@ nav.tabs a{position:relative}
       var links = {}, chaves = [];
       ans.forEach(function(a){
         var k = 'r|' + a.id; chaves.push(k);
-        links[k] = {gratis: eGr(a), mm: eMM(a), nome: a.nome || '', jogo: a.jogo || '', data: a.data_txt || '', estado: a.estado, yt: a.yt || '', dl: a.link_video || '', ate: a.links_ate || '', pdfNome: a.pdf_nome || '', pdfTam: a.pdf_tamanho || 0, pdfPath: a.pdf_path || '', vk: a.video_key ? 1 : 0, notas: a.notas || [], momentos: a.momentos || [], nivel: a.nivel || cli.pack};
+        links[k] = {gratis: eGr(a), mm: eMM(a), aid: a.id, versao: (a.conteudo && a.conteudo.versao) || 1, revOk: (a.conteudo && a.conteudo.rev_ok) || [], nome: a.nome || '', jogo: a.jogo || '', data: a.data_txt || '', estado: a.estado, yt: a.yt || '', dl: a.link_video || '', ate: a.links_ate || '', pdfNome: a.pdf_nome || '', pdfTam: a.pdf_tamanho || 0, pdfPath: a.pdf_path || '', vk: a.video_key ? 1 : 0, notas: a.notas || [], momentos: a.momentos || [], nivel: a.nivel || cli.pack};
       });
       links['r|vazio'] = {nome: 'A tua primeira análise', jogo: 'Está a caminho', data: '', estado: 'Recebido', notas: [], momentos: []};
       R['fiq-demo-links'] = JSON.stringify(links);

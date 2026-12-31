@@ -45,3 +45,29 @@
   function hm(x){ return String(x.getHours()).padStart(2, '0') + ':' + String(x.getMinutes()).padStart(2, '0'); }
   window.FiqMarc = {MARCA: MARCA, eh: eh, ler: ler, criar: criar, data: data, quando: quando, resumo: resumo, estado: estado, formHTML: formHTML, lerForm: lerForm, iso: iso, hm: hm, DIAS: DIAS, MES: MES};
 })();
+
+/* FieldIQ · revisão do vídeo de melhores momentos
+   O jogador marca no vídeo o que quer modificar, retirar ou acrescentar (ou aprova a versão).
+   Mensagem: sobre = "[[revisao]]{an, v, t, k, id}" e texto = frase legível (é o que aparece no aviso ao analista).
+   k: 'mod' | 'ret' | 'add' | 'ok'. O analista marca os pedidos feitos em analises.conteudo.rev_ok. */
+(function(){
+  var MARCA = '[[revisao]]';
+  var NOME = {mod: 'Modificar', ret: 'Retirar', add: 'Acrescentar', ok: 'Aprovado'};
+  function mmss(s){ s = Math.max(0, Math.floor(+s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+  function lerTxt(t){ if (typeof t !== 'string' || t.indexOf(MARCA) !== 0) return null; try { var o = JSON.parse(t.slice(MARCA.length)); return o && o.k ? o : null; } catch(e){ return null; } }
+  function ler(m){ if (!m) return null; if (typeof m === 'string') return lerTxt(m); return lerTxt(m.sb) || lerTxt(m.t); }
+  function frase(o, txt){
+    if (o.k === 'ok') return 'Vídeo de melhores momentos · versão ' + o.v + ' aprovada' + (txt ? ': ' + txt : '');
+    return 'Vídeo de melhores momentos · ' + NOME[o.k] + (o.t != null ? ' aos ' + mmss(o.t) : '') + (txt ? ': ' + txt : '');
+  }
+  function criar(an, v, k, t, txt){
+    var o = {an: String(an), v: +v || 1, k: k, id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6)};
+    if (t != null && t >= 0) o.t = Math.floor(t);
+    txt = String(txt || '').slice(0, 400);
+    return {sb: MARCA + JSON.stringify(o), t: frase(o, txt), o: o, txt: txt};
+  }
+  // texto que o jogador escreveu (sem o prefixo)
+  function texto(m){ var o = ler(m); if (!o) return ''; var t = String(m.t || ''), p = frase(o, ''); return t.indexOf(p) === 0 ? t.slice(p.length).replace(/^:\s*/, '') : t; }
+  function lista(msgs, anId){ return (msgs || []).map(function(m){ var o = ler(m); return o && o.an === String(anId) ? {o: o, txt: texto(m), ts: m.ts || 0, de: m.de} : null; }).filter(Boolean); }
+  window.FiqRev = {MARCA: MARCA, NOME: NOME, eh: function(m){ return !!ler(m); }, ler: ler, criar: criar, texto: texto, lista: lista, mmss: mmss};
+})();
