@@ -557,6 +557,8 @@ details.an[open] > summary{border-bottom:1px solid var(--line)}
     else if(mcPend().length>antesM){ var vm=mcPend()[0], cm=cli(vm.cli); toast('Nova proposta de sessão de '+(cm?nomeDe(cm):'um cliente')+'. Vê na Agenda.'); }
   });
   var ESTADOS = ['Recebido','Em análise','Pronto','Sessão marcada','Concluída'];
+  var ESTADOS_MM = ['Recebido','Versão 1 em avaliação','Versão 2 em avaliação','Versão 3 em avaliação','Concluída'];
+  function estadosDe(a){ var L=a.mm?ESTADOS_MM:ESTADOS; return L.indexOf(a.estado)<0?[a.estado].concat(L):L; }
   var POSICOES = ['Defesa central','Lateral','Médio','Interior','Extremo','Avançado'];
 
   // ===== utilidades =====
@@ -650,7 +652,7 @@ details.an[open] > summary{border-bottom:1px solid var(--line)}
     return '<div class="rev-g"><div class="between" style="gap:8px;flex-wrap:wrap"><strong>Revisão com o jogador · versão '+v+'</strong>'+(aprov?'<span class="pill p-ok">✓ Aprovada pelo jogador</span>':ped.length?'<span class="pill '+(pend?'p-warn':'p-ok')+'">'+(pend?pend+' por fazer':'Tudo feito')+'</span>':'')+'</div>'+
       (ped.length?'<div class="rev-gl">'+ord(ped).map(item).join('')+'</div>':'<div class="sub" style="margin:0">'+(aprov?'O jogador aprovou esta versão'+(aprov.txt?': «'+esc(aprov.txt)+'»':'')+'.':'O jogador ainda não pediu alterações nesta versão. Na app, ele marca no próprio vídeo o que quer modificar, retirar ou acrescentar, ou aprova.')+'</div>')+
       (ant.length?'<details class="rev-ant"><summary>Pedidos das versões anteriores ('+ant.length+')</summary><div class="rev-gl">'+ord(ant).map(item).join('')+'</div></details>':'')+
-      '<div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><button class="btn ink small" type="button" data-rev-nova="'+esc(a.id)+'">Publicar versão '+(v+1)+'</button><span class="sub" style="margin:0;flex:1;min-width:200px">Primeiro troca o vídeo (Carregar vídeo → Trocar) e depois carrega aqui: o jogador recebe um aviso para ver a nova versão.</span></div></div>';
+      (a.estado==='Concluída'?'':v<3?'<div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><button class="btn ink small" type="button" data-rev-nova="'+esc(a.id)+'">Publicar versão '+(v+1)+'</button><span class="sub" style="margin:0;flex:1;min-width:200px">Primeiro troca o vídeo (Carregar vídeo → Trocar) e depois carrega aqui: o estado passa a «Versão '+(v+1)+' em avaliação» e o jogador recebe um aviso.</span></div>':'<div class="sub" style="margin:0">Esta é a versão 3, a última. Quando o jogador aprovar, muda o estado para «Concluída».</div>')+'</div>';
   }
   function temGratis(c){ return c.analises.some(function(a){ return a.gratis; }); }
   function valor(c){ return ePack(c) ? c.preco : c.analises.reduce(function(t,a){ return t+(+a.preco||0); },0); }
@@ -700,7 +702,7 @@ details.an[open] > summary{border-bottom:1px solid var(--line)}
   var UPV={}; // análise id -> {pct, nome}
   function temVideo(a){ return !!(a.vk||a.yt); }
   function videoCampo(c,a,i){
-    var up=UPV[a.id], h='<div class="campo" id="vdc-'+i+'"><span class="l">Vídeo da análise</span>';
+    var up=UPV[a.id], h='<div class="campo" id="vdc-'+i+'"><span class="l">'+(a.mm?'Vídeo de melhores momentos':'Vídeo da análise')+'</span>';
     if(up) h+='<div class="vd-it"><span class="vd-ic">'+VD_SVG+'</span><span style="flex:1 1 140px;min-width:0"><strong class="vd-nm">'+esc(up.nome)+'</strong><span class="vd-bar"><i style="width:'+up.pct+'%"></i></span><span class="sub" style="margin:0">A carregar… '+up.pct+'% · podes continuar a trabalhar</span></span></div>';
     else if(a.vk){ if(window.__fiqVideoCapa) setTimeout(function(){ window.__fiqVideoCapa(a); },800); h+='<div class="vd-it"><span class="vd-ic">'+VD_SVG+'</span><span style="flex:1 1 140px;min-width:0"><strong class="vd-nm">'+esc(a.vnome||'Vídeo da análise')+'</strong><span class="sub" style="margin:0">'+tamTxt(a.vtam)+' · no leitor FieldIQ, com momentos</span></span><button class="btn ghost small" type="button" data-vdver="'+i+'">Ver</button><label class="btn ghost small" for="vf-'+i+'">Trocar</label><button class="btn ghost small" type="button" data-vdrm="'+i+'">Tirar</button></div>'; }
     else if(window.__fiqVideoUp) h+='<label class="pdf-up" for="vf-'+i+'"><span class="vd-ic">'+VD_SVG+'</span><span><strong>Carregar vídeo</strong><span class="sub" style="margin:0;display:block">MP4, de preferência 720p · o jogador vê-o na app, com os momentos</span></span></label>';
@@ -827,7 +829,7 @@ details.an[open] > summary{border-bottom:1px solid var(--line)}
           ? '<div class="del-conf" role="alert"><span>Apagar <strong>'+esc(a.nome||'esta sessão')+'</strong>'+(a.jogo?' ('+esc(a.jogo)+')':'')+'? Sai a sessão toda: notas, links e PDF. Não dá para desfazer.</span><div class="gd-row"><button class="btn ghost small" type="button" data-apagar-nao="1">Cancelar</button><button class="btn small del-sim" type="button" data-apagar-sim="'+i+'">Apagar sessão</button></div></div>'
           : '')+atvBox(c,a)+(a.pedido?'<div class="dica" style="background:var(--warn-bg);border-color:var(--warn)"><strong>Pedido do jogador</strong>'+(a.pedido.link?'<br>Vídeo do jogo: <a href="'+esc(a.pedido.link)+'" target="_blank" rel="noopener">'+esc(a.pedido.link)+'</a>':'')+(a.pedido.nota?'<br>Nota: '+esc(a.pedido.nota):'')+'</div>':'')+
         '<div class="campo"><label class="l" for="nm-'+i+'">'+(a.mm?'Nome do vídeo':'Nome da análise')+'</label><input class="input" id="nm-'+i+'" value="'+esc(a.nome||'')+'" placeholder="Ex.: Sessão 4 · Diogo Costa"></div>'+
-        '<div class="grid2"><div class="campo"><label class="l" for="jg-'+i+'">Jogo</label><input class="input" id="jg-'+i+'" value="'+esc(a.jogo||'')+'" placeholder="Ex.: vs. Atlético B"></div><div class="campo"><label class="l" for="dt-'+i+'">Data do jogo</label><input class="input" id="dt-'+i+'" value="'+esc(a.data||'')+'" placeholder="Ex.: 9 nov"></div></div>'+
+        (a.mm?'':'<div class="grid2"><div class="campo"><label class="l" for="jg-'+i+'">Jogo</label><input class="input" id="jg-'+i+'" value="'+esc(a.jogo||'')+'" placeholder="Ex.: vs. Atlético B"></div><div class="campo"><label class="l" for="dt-'+i+'">Data do jogo</label><input class="input" id="dt-'+i+'" value="'+esc(a.data||'')+'" placeholder="Ex.: 9 nov"></div></div>')+
         (a.mm
           ? '<div class="it"><span><strong>Vídeo de melhores momentos</strong> · à parte das sessões de análise: não conta no pack nem nas sessões. O valor lança-se em Finanças → Vendas.</span></div>'
           : a.gratis
@@ -837,7 +839,7 @@ details.an[open] > summary{border-bottom:1px solid var(--line)}
           : '<div class="campo"><span class="l">Nível desta sessão</span><div class="seg" role="group" aria-label="Nível desta sessão">'+['Performance','Pro','Elite'].map(function(p){return '<button type="button" data-annv="'+i+'|'+p+'" aria-pressed="'+((a.nivel||'Pro')===p)+'">'+p+'</button>';}).join('')+'</div></div>'+
             '<div class="grid2"><div class="campo"><label class="l" for="pr-'+i+'">Valor (€)</label><input class="input" id="pr-'+i+'" type="number" min="0" value="'+(a.preco!=null?a.preco:'')+'"></div>'+
             '<div class="campo"><label class="l" for="pg-'+i+'">Pagamento</label><select class="input" id="pg-'+i+'">'+['Por pagar','Pago · MB WAY','Pago · Multibanco','Pago · Numerário','Pago · Transferência','Oferta'].map(function(o){return '<option'+((a.pagoInfo||'Por pagar')===o?' selected':'')+'>'+o+'</option>';}).join('')+'</select></div></div>')+
-        '<label class="l" for="est-'+i+'">Estado</label><select class="input" id="est-'+i+'" data-estado="'+i+'">'+ESTADOS.map(function(s2){return '<option'+(s2===a.estado?' selected':'')+'>'+s2+'</option>';}).join('')+'</select>'+
+        '<label class="l" for="est-'+i+'">Estado</label><select class="input" id="est-'+i+'" data-estado="'+i+'">'+estadosDe(a).map(function(s2){return '<option'+(s2===a.estado?' selected':'')+'>'+s2+'</option>';}).join('')+'</select>'+
         videoCampo(c,a,i)+
         campoLink('yt',i,a.yt,(a.vk?'Ou, em vez do vídeo carregado, um link':'Ou um link')+' · YouTube ou Google Drive','https://drive.google.com/… ou https://youtu.be/…')+
         campoLink('dl',i,a.dl,'Descarregar vídeo · link transfer.it, WeTransfer ou Drive','https://transfer.it/…')+
@@ -1116,7 +1118,7 @@ details.an[open] > summary{border-bottom:1px solid var(--line)}
     var c=clientes.filter(function(x){ return x.analises.some(function(a){ return String(a.id)===b.dataset.revNova; }); })[0]; if(!c) return;
     var a=c.analises.filter(function(x){ return String(x.id)===b.dataset.revNova; })[0];
     if(!b.dataset.ok){ b.dataset.ok=1; b.textContent='Confirmar: publicar versão '+((+a.versao||1)+1); return; }
-    a.versao=(+a.versao||1)+1; if(window.__fiqGravar) window.__fiqGravar();
+    a.versao=(+a.versao||1)+1; if(a.versao<=3) a.estado='Versão '+a.versao+' em avaliação'; if(window.__fiqGravar) window.__fiqGravar();
     avisarMov(c,'Nova versão do teu vídeo','A versão '+a.versao+' do teu vídeo de melhores momentos já está na app. Vê e diz se mudavas alguma coisa.','./#analises','mmv-'+Date.now());
     toast('Versão '+a.versao+' publicada. O jogador recebe um aviso.'); render();
   }, true);
@@ -1664,7 +1666,7 @@ details.an[open] > summary{border-bottom:1px solid var(--line)}
         .then(function(){ delete UPV[va.id]; vdRefresca(c,va); if(!avisarDoc(c,va,'vídeo')) toast('Vídeo carregado. Carrega em "Guardar e avisar o cliente" para o enviar.'); })
         .catch(function(err){ delete UPV[va.id]; vdRefresca(c,va); toast(err&&/espaço grátis cheio/.test(err.message)?'Espaço grátis dos vídeos cheio (10 GB). Tira vídeos antigos antes de carregar mais.':'O vídeo não carregou'+(err&&err.message?' ('+err.message+')':'')+'. Tenta outra vez.'); });
       return; }
-    if(t.dataset.estado!==undefined && c){ var ea=anEcra(c,t.dataset.estado); ea.estado=t.value; if(window.__fiqGravar) window.__fiqGravar(); if(!avisarPronta(c,ea)){ toast('Estado: '+t.value+'. O jogador recebe um aviso.'); var ev2=ea.mm?({'Recebido':['Recebemos os teus jogos','Vamos começar o teu vídeo de melhores momentos.'],'Em análise':['Estamos a fazer o teu vídeo de melhores momentos','Avisamos-te quando estiver pronto.']})[t.value]:EST_AV[t.value]; if(ev2) avisarMov(c,ev2[0],(ea.gratis?'Sessão gratuita':(ea.jogo||ea.nome||'A tua análise'))+' · '+ev2[1],t.value==='Sessão marcada'?'./#pack':'./#analises','est-'+ea.id+'-'+t.value); } }
+    if(t.dataset.estado!==undefined && c){ var ea=anEcra(c,t.dataset.estado); ea.estado=t.value; var vm=ea.mm&&/^Versão (\d)/.exec(t.value); if(vm) ea.versao=+vm[1]; if(window.__fiqGravar) window.__fiqGravar(); if(!avisarPronta(c,ea)){ toast('Estado: '+t.value+'. O jogador recebe um aviso.'); var ev2=ea.mm?({'Recebido':['Recebemos os teus jogos','Vamos começar o teu vídeo de melhores momentos.'],'Versão 1 em avaliação':['A 1.ª versão do teu vídeo está pronta','Vê e marca no vídeo o que queres modificar, retirar ou acrescentar, ou aprova.'],'Versão 2 em avaliação':['A 2.ª versão do teu vídeo está pronta','Vê se ficou como pediste e marca o que ainda queres mudar, ou aprova.'],'Versão 3 em avaliação':['A 3.ª versão do teu vídeo está pronta','Esta é a última versão com alterações: vê e aprova ou marca o que falta.']})[t.value]:EST_AV[t.value]; if(ev2) avisarMov(c,ev2[0],(ea.gratis?'Sessão gratuita':(ea.jogo||ea.nome||'A tua análise'))+' · '+ev2[1],t.value==='Sessão marcada'?'./#pack':'./#analises','est-'+ea.id+'-'+t.value); } }
 
     if(t.id==='n-menor'){ document.getElementById('n-email-l').textContent=t.checked?'Email do encarregado de educação':'Email do jogador'; }
   });

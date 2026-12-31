@@ -2112,7 +2112,7 @@ nav.tabs a{position:relative}
     l.forEach(function(a, i){
       // o que o analista guardou na gestão (neste aparelho) manda: estado, nome e conteúdo
       var p = null; try { p = (JSON.parse(localStorage.getItem('fiq-demo-links') || '{}'))[a.k] || null; } catch(e){}
-      if (p){ a = Object.assign({}, a); if (p.estado) { a.estado = p.estado; a.on = p.estado !== 'Concluída'; } if (p.jogo) a.jogo = p.jogo; if (p.data){ var dp = String(p.data).trim().split(/[\s\/]+/); if (dp[0]) a.dia = dp[0]; if (dp[1]) a.mes = isNaN(+dp[1]) ? dp[1].slice(0,3).toUpperCase() : ['JAN','FEV','MAR','ABR','MAI','JUN','JUL','AGO','SET','OUT','NOV','DEZ'][(+dp[1]-1+12)%12]; } if (p.nome) a.det = p.nome.split('·')[0].trim(); if (p.estado === 'Concluída' || p.yt || p.pdfNome) a.link = '#analise'; }
+      if (p){ a = Object.assign({}, a); if (p.estado) { a.estado = p.estado; a.on = p.estado !== 'Concluída'; } if (p.jogo) a.jogo = p.jogo; if (p.data){ var dp = String(p.data).trim().split(/[\s\/]+/); if (dp[0]) a.dia = dp[0]; if (dp[1]) a.mes = isNaN(+dp[1]) ? dp[1].slice(0,3).toUpperCase() : ['JAN','FEV','MAR','ABR','MAI','JUN','JUL','AGO','SET','OUT','NOV','DEZ'][(+dp[1]-1+12)%12]; } if (p.nome) a.det = p.nome.split('·')[0].trim(); if (p.estado === 'Concluída' || /^Versão/.test(p.estado || '') || p.yt || p.pdfNome) a.link = '#analise'; }
       var c = document.createElement('a'); c.className = 'card item'; c.href = a.link; c.dataset.k = a.k;
       c.addEventListener('click', function(){ if (window.__fiqAbrirAn) window.__fiqAbrirAn(this.dataset.k); });
       c.style.animationDelay = (i * 70) + 'ms';
@@ -3193,7 +3193,7 @@ nav.tabs a{position:relative}
       CHAVES_EX[em] = chaves;
       dados.length = 0;
       ans.slice().reverse().forEach(function(a){
-        dados.push({k: 'r|' + a.id, dia: '—', mes: '', jogo: eMM(a) ? (a.jogo || 'Vídeo de melhores momentos') : (a.jogo || 'Jogo por indicar'), nivel: eMM(a) ? '' : (a.nivel || cli.pack), det: eMM(a) ? 'Melhores momentos' : (a.nome || 'Sessão').split('·')[0].trim(), estado: a.estado, on: a.estado !== 'Concluída', link: a.estado === 'Concluída' ? '#analise' : '#estado'});
+        dados.push({k: 'r|' + a.id, dia: '—', mes: '', jogo: eMM(a) ? (a.jogo || 'Vídeo de melhores momentos') : (a.jogo || 'Jogo por indicar'), nivel: eMM(a) ? '' : (a.nivel || cli.pack), det: eMM(a) ? 'Melhores momentos' : (a.nome || 'Sessão').split('·')[0].trim(), estado: a.estado, on: a.estado !== 'Concluída', link: (a.estado === 'Concluída' || /^Versão/.test(a.estado)) ? '#analise' : '#estado'});
       });
     }
     // qual análise abre: a que o jogador tocou na lista; no Início, a última com conteúdo
@@ -3203,7 +3203,7 @@ nav.tabs a{position:relative}
       try { s = sessionStorage.getItem('fiq-an'); } catch(e){}
       if (s && o[s] && location.hash === '#analise') return s;
       var ks = CHAVES_EX[cli.email.toLowerCase()] || [];
-      for (var i = ks.length - 1; i >= 0; i--){ var p = o[ks[i]]; if (p && (p.estado === 'Concluída' || p.yt || p.pdfNome)) return ks[i]; }
+      for (var i = ks.length - 1; i >= 0; i--){ var p = o[ks[i]]; if (p && (p.estado === 'Concluída' || /^Versão/.test(p.estado || '') || p.yt || p.pdfNome)) return ks[i]; }
       return ks.length ? ks[ks.length - 1] : 'r|vazio';
     };
     // conteúdo de cada jogador (o que o analista escreve na gestão) em vez dos textos de exemplo
