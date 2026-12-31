@@ -1438,6 +1438,8 @@ details.an[open] > summary{border-bottom:1px solid var(--line)}
     var agora=new Date().toISOString(); an.avisado=agora; atualizaSelo(an);
     if(window.__fiqMarcarEnviada) window.__fiqMarcarEnviada(an, agora);
     var qual=an.mm?'o teu vídeo de melhores momentos':an.gratis?'a tua sessão gratuita':(an.jogo?'a análise '+an.jogo:'a tua análise');
+    var vmm=an.mm&&/^Versão (\d)/.exec(an.estado||'');
+    if(vmm){ window.__fiqAvisar(c,'A versão '+vmm[1]+' do teu vídeo está pronta','Vê o teu vídeo de melhores momentos e marca nele o que queres modificar, retirar ou acrescentar, ou aprova. Toca para abrir.','./#analises',an.id).then(function(d){ toast(d&&d.enviados?'Enviada. O jogador recebeu um aviso no telemóvel.':'Guardado, mas o aviso não chegou a nenhum telemóvel: o jogador ainda não ligou os avisos na app.'); },function(){ toast('Guardado. O aviso no telemóvel falhou (confirma a rede).'); }); return true; }
     var tit=an.estado==='Concluída'?(an.mm?'O teu vídeo de melhores momentos está pronto':an.gratis?'A tua sessão gratuita está pronta':'A tua análise está pronta'):(an.mm?'Novidades no teu vídeo de melhores momentos':'Novidades na tua sessão');
     var txt=an.estado==='Concluída'?'Já podes ver '+qual+'. Toca para abrir.':'Atualizámos '+qual+'. Toca para ver.';
     window.__fiqAvisar(c,tit,txt,'./#analises',an.id).then(function(d){
@@ -1604,7 +1606,7 @@ details.an[open] > summary{border-bottom:1px solid var(--line)}
       an.ate=document.getElementById('ate-'+gi).value;
       if(!ePack(c)){ var nvb=V.querySelector('[data-annv^="'+gi+'|"][aria-pressed="true"]'); an.nivel=nvb?nvb.dataset.annv.split('|')[1]:(an.nivel||'Pro');
         an.pagoInfo=document.getElementById('pg-'+gi).value; an.preco=an.pagoInfo==='Oferta'?0:(+document.getElementById('pr-'+gi).value||0); an.pago=an.pagoInfo.indexOf('Pago')===0?an.preco:0; }
-      an.nome=document.getElementById('nm-'+gi).value.trim(); an.jogo=document.getElementById('jg-'+gi).value.trim(); an.data=document.getElementById('dt-'+gi).value.trim();
+      an.nome=document.getElementById('nm-'+gi).value.trim(); var jgE=document.getElementById('jg-'+gi), dtE=document.getElementById('dt-'+gi); if(jgE) an.jogo=jgE.value.trim(); if(dtE) an.data=dtE.value.trim();
       if(erros.length){ toast('Há um link que não foi reconhecido. Corrige e volta a guardar.'); return; }
       guardarDemo(c,an);
       if(t.dataset.so) toast('Guardado. O cliente ainda não foi avisado.');
