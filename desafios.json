@@ -832,6 +832,121 @@
      }
     ]
    }
+  },
+  {
+   "semana": "2027-01-11",
+   "tema": "Perceção · espaço para conduzir",
+   "segundos": 3,
+   "pergunta": "Onde estava o *espaço para conduzir* a bola?",
+   "quadro": [
+    {
+     "t": "zona",
+     "n": "1",
+     "x": 30,
+     "y": 72,
+     "w": 56,
+     "h": 40
+    },
+    {
+     "t": "zona",
+     "n": "2",
+     "x": 104,
+     "y": 72,
+     "w": 56,
+     "h": 40
+    },
+    {
+     "t": "zona",
+     "n": "3",
+     "x": 178,
+     "y": 72,
+     "w": 56,
+     "h": 40
+    },
+    {
+     "t": "adv",
+     "x": 72,
+     "y": 84
+    },
+    {
+     "t": "adv",
+     "x": 146,
+     "y": 84
+    },
+    {
+     "t": "adv",
+     "x": 96,
+     "y": 34
+    },
+    {
+     "t": "adv",
+     "x": 168,
+     "y": 30
+    },
+    {
+     "t": "adv",
+     "x": 44,
+     "y": 40
+    },
+    {
+     "t": "colega",
+     "n": "A",
+     "x": 40,
+     "y": 140
+    },
+    {
+     "t": "tu",
+     "x": 140,
+     "y": 138,
+     "bola": true
+    }
+   ],
+   "opcoes": [
+    "1",
+    "2",
+    "3"
+   ],
+   "certa": "3",
+   "resposta": {
+    "titulo": "Era a *3*.",
+    "certo": "Boa! A 3 estava vazia e longe de qualquer adversário: dava para conduzir e ganhar metros.",
+    "errado": "Quase. Na 1 e na 2 havia um adversário à espera. A 3 estava livre.",
+    "explica": "Antes de receberes, vê onde há espaço à tua frente. Se a zona está vazia, conduz para lá e atrai um adversário; quando ele sair, solta a bola.",
+    "setas": [
+     [
+      148,
+      130,
+      198,
+      100
+     ]
+    ],
+    "aneis": [
+     [
+      206,
+      92
+     ]
+    ],
+    "etiquetas": [
+     {
+      "x": 206,
+      "y": 124,
+      "txt": "ESPAÇO",
+      "cor": "ouro"
+     },
+     {
+      "x": 58,
+      "y": 62,
+      "txt": "OCUPADA",
+      "cor": "vermelho"
+     },
+     {
+      "x": 132,
+      "y": 62,
+      "txt": "OCUPADA",
+      "cor": "vermelho"
+     }
+    ]
+   }
   }
  ]
 }
