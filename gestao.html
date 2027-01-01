@@ -1134,7 +1134,7 @@ details.an[open] > summary{border-bottom:1px solid var(--line)}
     var c=clientes.filter(function(x){ return x.analises.some(function(a){ return String(a.id)===b.dataset.revNova; }); })[0]; if(!c) return;
     var a=c.analises.filter(function(x){ return String(x.id)===b.dataset.revNova; })[0];
     if(!b.dataset.ok){ b.dataset.ok=1; b.textContent='Confirmar: publicar versão '+((+a.versao||1)+1); return; }
-    a.versao=(+a.versao||1)+1; if(a.versao<=3) a.estado='Versão '+a.versao+' em avaliação'; if(window.__fiqGravar) window.__fiqGravar();
+    a.versao=(+a.versao||1)+1; if(a.versao<=3) a.estado='Versão '+a.versao+' em avaliação'; if(window.__fiqGravar) window.__fiqGravar(); else guardarDemo(c,a);
     avisarMov(c,'Nova versão do teu vídeo','A versão '+a.versao+' do teu vídeo de melhores momentos já está na app. Vê e diz se mudavas alguma coisa.','./#analises','mmv-'+Date.now());
     toast('Versão '+a.versao+' publicada. O jogador recebe um aviso.'); render();
   }, true);

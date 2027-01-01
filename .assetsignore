@@ -7,3 +7,5 @@ README.md
 node_modules
 supabase
 worker.js
+tests
+CLAUDE.md
