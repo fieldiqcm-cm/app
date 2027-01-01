@@ -456,6 +456,7 @@ details.an[open] > summary{border-bottom:1px solid var(--line)}
 </style>
 <script src="assets/quadro.js"></script>
 <script src="assets/marcacao.js"></script>
+<script src="assets/erros.js"></script>
 </head>
 <body>
 <div class="stage">
@@ -667,7 +668,7 @@ details.an[open] > summary{border-bottom:1px solid var(--line)}
   function porAbrir(v){ var u=v.msgs[v.msgs.length-1]; return !!(u && u.de==='cli'); }
   function porResponder(){ return conversas.filter(porAbrir); }
   var tT, tEl=document.getElementById('toast');
-  function toast(m){ tEl.textContent=m; tEl.hidden=false; clearTimeout(tT); tT=setTimeout(function(){ tEl.hidden=true; },2600); }
+  function toast(m){ if(window.fiqEhFalha && fiqEhFalha(m)){ tEl.hidden=true; fiqErro(m); return; } tEl.textContent=m; tEl.hidden=false; clearTimeout(tT); tT=setTimeout(function(){ tEl.hidden=true; },2600); }
   function ytId(u){ var m=String(u||'').match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/))([A-Za-z0-9_-]{11})/); return m?m[1]:''; }
   var HOSTS={'wetransfer.com':'WeTransfer','we.tl':'WeTransfer','transfer.it':'transfer.it','drive.google.com':'Google Drive','docs.google.com':'Google Drive','mega.nz':'MEGA','dropbox.com':'Dropbox'};
   function servico(u){ try{ var x=new URL(u); if(x.protocol!=='https:') return ''; var h=x.hostname.replace(/^www\./,''); for(var k in HOSTS){ if(h===k||h.slice(-k.length-1)==='.'+k) return HOSTS[k]; } }catch(e){} return ''; }
@@ -1454,12 +1455,12 @@ details.an[open] > summary{border-bottom:1px solid var(--line)}
     if(window.__fiqMarcarEnviada) window.__fiqMarcarEnviada(an, agora);
     var qual=an.mm?'o teu vídeo de melhores momentos':an.gratis?'a tua sessão gratuita':(an.jogo?'a análise '+an.jogo:'a tua análise');
     var vmm=an.mm&&/^Versão (\d)/.exec(an.estado||'');
-    if(vmm){ window.__fiqAvisar(c,'A versão '+vmm[1]+' do teu vídeo está pronta','Vê o teu vídeo de melhores momentos e marca nele o que queres modificar, retirar ou acrescentar, ou aprova. Toca para abrir.','./#analises',an.id).then(function(d){ toast(d&&d.enviados?'Enviada. O jogador recebeu um aviso no telemóvel.':'Guardado, mas o aviso não chegou a nenhum telemóvel: o jogador ainda não ligou os avisos na app.'); },function(){ toast('Guardado. O aviso no telemóvel falhou (confirma a rede).'); }); return true; }
+    if(vmm){ window.__fiqAvisar(c,'A versão '+vmm[1]+' do teu vídeo está pronta','Vê o teu vídeo de melhores momentos e marca nele o que queres modificar, retirar ou acrescentar, ou aprova. Toca para abrir.','./#analises',an.id).then(function(d){ if(d&&d.enviados) toast('Enviada. O jogador recebeu um aviso no telemóvel.'); },function(){ 0; }); return true; }
     var tit=an.estado==='Concluída'?(an.mm?'O teu vídeo de melhores momentos está pronto':an.gratis?'A tua sessão gratuita está pronta':'A tua análise está pronta'):(an.mm?'Novidades no teu vídeo de melhores momentos':'Novidades na tua sessão');
     var txt=an.estado==='Concluída'?'Já podes ver '+qual+'. Toca para abrir.':'Atualizámos '+qual+'. Toca para ver.';
     window.__fiqAvisar(c,tit,txt,'./#analises',an.id).then(function(d){
-      toast(d&&d.enviados?'Enviada. O jogador recebeu um aviso no telemóvel.':'Enviada, mas o aviso não chegou a nenhum telemóvel: o jogador ainda não ligou os avisos na app. Vê na app quando a abrir.');
-    },function(){ toast('Enviada. O aviso no telemóvel falhou (confirma a rede); o jogador vê na app quando a abrir.'); });
+      if(d&&d.enviados) toast('Enviada. O jogador recebeu um aviso no telemóvel.');
+    },function(){ 0; });
     return true;
   }
   // qualquer outra movimentação do analista também chega ao telemóvel do jogador (no máximo 1 aviso igual a cada 10 min)
@@ -1474,7 +1475,7 @@ details.an[open] > summary{border-bottom:1px solid var(--line)}
   function avisarDoc(c,an,que){
     if(!window.__fiqAvisar || !(an.avisado || an.estado==='Concluída')) return false;
     window.__fiqAvisar(c,'Novo '+que+' na tua análise',(an.gratis?'Sessão gratuita':(an.nome||an.jogo||'A tua sessão'))+'. Toca para ver.','./#analises',an.id).then(function(d){
-      toast(d&&d.enviados?'Enviado. O jogador recebeu um aviso no telemóvel.':'Enviado, mas o jogador ainda não ligou os avisos: vê quando abrir a app.');
+      if(d&&d.enviados) toast('Enviado. O jogador recebeu um aviso no telemóvel.');
     },function(){});
     return true;
   }
@@ -1809,7 +1810,8 @@ details.an[open] > summary{border-bottom:1px solid var(--line)}
     }
     function erroGravar(e){
       console.error(e);
-      toast(e && e.code === '23505' ? 'Já existe um cliente com este email.' : 'Não foi possível guardar no servidor. Confirma a rede e tenta outra vez.');
+      if (e && e.code === '23505') toast('Já existe um cliente com este email.');
+      else fiqErro('Não ficou guardado no servidor. Confirma a rede e carrega outra vez em Guardar.', e);
     }
     function gravarCliente(c){
       var g = guardados[c.id] || (guardados[c.id] = {cli: null, an: {}, pag: '[]'});
@@ -1896,7 +1898,12 @@ details.an[open] > summary{border-bottom:1px solid var(--line)}
       SB.from('analises').update({avisado_em: quando}).eq('id', a.id).then(function(r){ if (r && r.error) console.error(r.error); });
     };
     window.__fiqAvisar = function(c, titulo, texto, abrir, anId){
-      return SB.functions.invoke('notificar', {body: {cliente_id: c.id, titulo: titulo, texto: texto, abrir: abrir, analise_id: anId || null}}).then(function(r){ if (r.error) throw r.error; return r.data; });
+      var nm = (typeof nomeDe === 'function' ? nomeDe(c) : '') || 'o jogador';
+      return SB.functions.invoke('notificar', {body: {cliente_id: c.id, titulo: titulo, texto: texto, abrir: abrir, analise_id: anId || null}}).then(function(r){
+        if (r.error) throw r.error;
+        if (r.data && r.data.enviados === 0) toast('Guardado, mas ' + nm + ' não tem os avisos ligados: o aviso não chegou ao telemóvel. Vê na app quando a abrir.');
+        return r.data;
+      }, function(e){ fiqErro('O aviso no telemóvel a ' + nm + ' falhou. O que guardaste ficou guardado.', e); throw e; });
     };
     // PDF do relatório: fica no Storage privado (relatorios/<cliente>/<análise>.pdf)
     window.__fiqPdfUp = function(c, a, f){

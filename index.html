@@ -921,6 +921,7 @@ nav.tabs a{position:relative}
 </style>
 <script src="assets/quadro.js"></script>
 <script src="assets/marcacao.js"></script>
+<script src="assets/erros.js"></script>
 </head>
 <body>
 <div class="vc-faixa" role="status"><span>A ver como <b id="vc-nome">o cliente</b> · só para ver</span><a href="gestao.html#painel">Voltar à gestão</a></div>
@@ -3053,7 +3054,7 @@ nav.tabs a{position:relative}
 
   // avisos rápidos para botões ainda sem ecrã
   var t, tEl = document.getElementById('toast');
-  function toast(msg){ tEl.textContent = msg; tEl.hidden = false; clearTimeout(t); t = setTimeout(function(){ tEl.hidden = true; }, 2200); }
+  function toast(msg){ if (window.fiqEhFalha && fiqEhFalha(msg)){ tEl.hidden = true; fiqErro(msg); return; } tEl.textContent = msg; tEl.hidden = false; clearTimeout(t); t = setTimeout(function(){ tEl.hidden = true; }, 2200); }
   document.querySelectorAll('[data-toast]').forEach(function(b){
     b.addEventListener('click', function(e){ e.preventDefault(); toast(b.dataset.toast); });
   });
